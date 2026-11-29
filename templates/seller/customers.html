@@ -10,10 +10,181 @@
 {% endblock %}
 
 {% block content %}
+<style>
+/* Clickable Customer Row Hover Animation */
+.customer-clickable-row {
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                background-color 0.15s ease !important;
+}
+
+.customer-clickable-row:hover td {
+    background-color: #f8fafc !important;
+}
+
+.customer-clickable-row:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -4px rgba(70, 72, 212, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+    position: relative;
+    z-index: 10;
+}
+
+.customer-clickable-row:hover .customer-name strong {
+    color: #4648d4;
+    transition: color 0.15s ease;
+}
+
+.customer-clickable-row.is-selected td {
+    background-color: rgba(70, 72, 212, 0.05) !important;
+}
+
+/* Modify action button */
+.modify-action-btn {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #4648d4 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 9999px !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    outline: none !important;
+}
+
+.modify-action-btn:hover {
+    background-color: rgba(70, 72, 212, 0.1) !important;
+    color: #3b3dbf !important;
+    gap: 6px !important;
+}
+
+.modify-action-btn .modify-icon {
+    font-size: 19px !important;
+    line-height: 1 !important;
+    display: inline-block !important;
+    transition: transform 0.2s ease !important;
+}
+
+.modify-action-btn:hover .modify-icon {
+    transform: scale(1.15) !important;
+}
+
+.modify-action-btn .modify-text {
+    display: inline-block !important;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 12px !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    color: #4648d4 !important;
+    transition: max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, margin-left 0.2s ease !important;
+}
+
+.modify-action-btn:hover .modify-text {
+    max-width: 80px;
+    opacity: 1;
+    margin-left: 2px;
+}
+
+/* Custom Checkbox matching UI theme */
+.customer-checkbox {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 20px !important;
+    height: 20px !important;
+    border: 2px solid #000000 !important;
+    border-radius: 5px !important;
+    outline: none !important;
+    cursor: pointer !important;
+    background-color: #ffffff !important;
+    box-shadow: 1.5px 1.5px 0px 0px #000000 !important;
+    display: inline-grid !important;
+    place-content: center !important;
+    vertical-align: middle !important;
+    margin: 0 !important;
+    transition: all 0.15s ease !important;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.customer-checkbox:hover {
+    transform: translate(-1px, -1px) !important;
+    box-shadow: 2.5px 2.5px 0px 0px #000000 !important;
+}
+
+.customer-checkbox:checked {
+    background-color: #4648d4 !important;
+    border-color: #000000 !important;
+}
+
+.customer-checkbox:checked::before {
+    content: "";
+    width: 10px;
+    height: 6px;
+    border-left: 2.5px solid #ffffff;
+    border-bottom: 2.5px solid #ffffff;
+    transform: rotate(-45deg) translate(1px, -1px);
+}
+
+/* Actions Column Alignment & Sizing */
+.actions-col {
+    width: 145px !important;
+    min-width: 145px !important;
+    max-width: 160px !important;
+    box-sizing: border-box !important;
+    padding: 12px 14px !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+}
+
+.actions-col-inner {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    vertical-align: middle !important;
+}
+
+.select-all-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.select-all-text {
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    color: #1e293b !important;
+}
+</style>
+
 <div class="dashboard">
-    <div class="section-header">
+    <div class="section-header flex flex-wrap items-center justify-between gap-4">
         <h2 class="section-title">Customer Management</h2>
-        <div class="section-actions" style="display: flex; gap: 12px; align-items: center;">
+        <div class="section-actions inline-flex items-center gap-3">
+            {% if customers %}
+            <button type="button" id="deleteSelectedCustomersBtn" class="btn btn-danger" disabled style="opacity: 0.5; cursor: not-allowed;" title="Select customers below to delete">
+                <i class="fas fa-trash-alt"></i>
+                <span>Delete Selected (<span id="selectedCustomerCount">0</span>)</span>
+            </button>
+            {% endif %}
             <button type="button" class="btn btn-primary" onclick="showAddCustomerForm()">
                 <i class="fas fa-plus"></i>
                 Add Customer
@@ -66,65 +237,67 @@
     </div>
 
     {% if customers %}
-    <div class="card">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Customer ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Address</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for customer in customers %}
-                <tr>
-                    <td>
-                        <div class="customer-id">
-                            <strong>{{ customer.id }}</strong>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="customer-name">
-                            <strong>{{ customer.name }}</strong>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="customer-email">
-                            <i class="fas fa-envelope"></i>
-                            {{ customer.email }}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="customer-phone">
-                            <i class="fas fa-phone"></i>
-                            {{ customer.phone }}
-                        </div>
-                    </td>
-                    <td class="address-cell">{{ customer.address }}</td>
-                    <td>
-                        <div class="action-buttons">
-                            <a href="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" class="btn btn-outline btn-sm">
-                                <i class="fas fa-file-invoice"></i>
-                                View Invoices
-                            </a>
-                            <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-edit"></i>
-                                Edit
-                            </a>
-                            <a href="{{ url_for('delete_customer', customer_id=customer.id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete customer {{ customer.name }}? This action cannot be undone.')">
-                                <i class="fas fa-trash"></i>
-                                Delete
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <form id="bulkDeleteCustomersForm" method="post" action="{{ url_for('bulk_delete_customers') }}">
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th class="actions-col">
+                            <div class="actions-col-inner">
+                                <label class="select-all-label" title="Select All Customers">
+                                    <input type="checkbox" id="selectAllCustomersCheckbox" class="customer-checkbox" />
+                                    <span class="select-all-text">Select All</span>
+                                </label>
+                            </div>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr class="customer-clickable-row" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view invoices for {{ customer.name }}">
+                        <td>
+                            <div class="customer-id">
+                                <strong>{{ customer.id }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="customer-name">
+                                <strong>{{ customer.name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="customer-email">
+                                <i class="fas fa-envelope"></i>
+                                {{ customer.email }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="customer-phone">
+                                <i class="fas fa-phone"></i>
+                                {{ customer.phone }}
+                            </div>
+                        </td>
+                        <td class="address-cell">{{ customer.address }}</td>
+                        <td class="actions-col">
+                            <div class="actions-col-inner">
+                                <input type="checkbox" name="customer_ids" value="{{ customer.id }}" class="customer-checkbox row-customer-checkbox cursor-pointer" title="Select customer {{ customer.name }}" />
+                                <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="modify-action-btn" title="Modify Customer">
+                                    <i class="fas fa-edit modify-icon"></i>
+                                    <span class="modify-text">Modify</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
     {% else %}
     <div class="empty-state">
         <i class="fas fa-users empty-state-icon"></i>
@@ -149,6 +322,66 @@
         document.querySelector('input[name="email"]').value = '';
         document.querySelector('input[name="phone"]').value = '';
         document.querySelector('textarea[name="address"]').value = '';
+    }
+
+    // Row click navigation to view customer invoices
+    document.querySelectorAll('.customer-clickable-row').forEach(row => {
+        row.addEventListener('click', function(e) {
+            if (e.target.closest('input, button, a, label, .actions-col-inner')) {
+                return;
+            }
+            const viewUrl = this.getAttribute('data-view-url');
+            if (viewUrl) {
+                window.location.href = viewUrl;
+            }
+        });
+    });
+
+    // Customer Selection & Bulk Deletion Handler
+    const selectAll = document.getElementById('selectAllCustomersCheckbox');
+    const checkboxes = Array.from(document.querySelectorAll('.row-customer-checkbox'));
+    const deleteBtn = document.getElementById('deleteSelectedCustomersBtn');
+    const countSpan = document.getElementById('selectedCustomerCount');
+    const form = document.getElementById('bulkDeleteCustomersForm');
+
+    function updateState() {
+        const checked = checkboxes.filter(cb => cb.checked);
+        const count = checked.length;
+        if (countSpan) countSpan.textContent = count;
+        if (deleteBtn) {
+            deleteBtn.disabled = count === 0;
+            deleteBtn.style.opacity = count > 0 ? '1' : '0.5';
+            deleteBtn.style.cursor = count > 0 ? 'pointer' : 'not-allowed';
+        }
+        if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && count === checkboxes.length;
+            selectAll.indeterminate = count > 0 && count < checkboxes.length;
+        }
+        checkboxes.forEach(cb => {
+            const row = cb.closest('tr');
+            if (row) {
+                if (cb.checked) row.classList.add('is-selected');
+                else row.classList.remove('is-selected');
+            }
+        });
+    }
+
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateState();
+        });
+    }
+    checkboxes.forEach(cb => cb.addEventListener('change', updateState));
+
+    if (deleteBtn && form) {
+        deleteBtn.addEventListener('click', function() {
+            const count = checkboxes.filter(cb => cb.checked).length;
+            if (count === 0) return;
+            if (confirm(`Are you sure you want to delete ${count} selected customer(s)? This action cannot be undone.`)) {
+                form.submit();
+            }
+        });
     }
 
     // Expose functions globally for inline HTML event handlers

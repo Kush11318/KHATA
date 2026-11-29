@@ -1311,6 +1311,47 @@ def delete_product(product_id):
     
     return redirect(url_for('seller_products'))
 
+@app.route('/seller/products/bulk_delete', methods=['POST'])
+@login_required
+@role_required('seller')
+def bulk_delete_products():
+    try:
+        product_ids = request.form.getlist('product_ids')
+        if not product_ids:
+            flash('No products selected for deletion.', 'warning')
+            return redirect(url_for('seller_products'))
+        
+        deleted_count = 0
+        skipped_names = []
+        for pid in product_ids:
+            product = Product.query.filter_by(p_id=pid, s_id=session['user_id']).first()
+            if not product:
+                continue
+            
+            # Check if product is referenced in any invoice items
+            invoice_items = InvoiceItem.query.filter_by(p_id=pid).all()
+            if invoice_items:
+                skipped_names.append(product.p_name)
+                continue
+            
+            db.session.delete(product)
+            deleted_count += 1
+        
+        db.session.commit()
+        
+        if deleted_count > 0:
+            flash(f'Successfully deleted {deleted_count} product(s)!', 'success')
+        if skipped_names:
+            flash(f'{len(skipped_names)} product(s) could not be deleted because they are referenced in invoices: {", ".join(skipped_names[:5])}', 'warning')
+        if deleted_count == 0 and not skipped_names:
+            flash('No products could be deleted.', 'error')
+            
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Failed to delete products: {str(e)}', 'error')
+        
+    return redirect(url_for('seller_products'))
+
 @app.route('/api/products/add', methods=['POST'])
 @login_required
 @role_required('seller')
@@ -1508,6 +1549,48 @@ def delete_customer(customer_id):
         db.session.rollback()
         flash(f'Failed to delete customer: {str(e)}', 'error')
     
+    return redirect(url_for('seller_customers'))
+
+@app.route('/seller/customers/bulk_delete', methods=['POST'])
+@login_required
+@role_required('seller')
+def bulk_delete_customers():
+    try:
+        customer_ids = request.form.getlist('customer_ids')
+        if not customer_ids:
+            flash('No customers selected for deletion.', 'warning')
+            return redirect(url_for('seller_customers'))
+        
+        deleted_count = 0
+        skipped_names = []
+        for cid in customer_ids:
+            customer = Customer.query.filter_by(c_id=cid, s_id=session['user_id']).first()
+            if not customer:
+                continue
+            
+            # Check if customer has invoices
+            invoices = Invoice.query.filter_by(c_id=cid, s_id=session['user_id']).all()
+            if invoices:
+                skipped_names.append(customer.c_name)
+                continue
+            
+            log_activity('customer_deleted', f'Deleted customer "{customer.c_name}"')
+            db.session.delete(customer)
+            deleted_count += 1
+            
+        db.session.commit()
+        
+        if deleted_count > 0:
+            flash(f'Successfully deleted {deleted_count} customer(s)!', 'success')
+        if skipped_names:
+            flash(f'{len(skipped_names)} customer(s) could not be deleted because they have associated invoices: {", ".join(skipped_names[:5])}', 'warning')
+        if deleted_count == 0 and not skipped_names:
+            flash('No matching customers found to delete.', 'error')
+            
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Failed to delete customers: {str(e)}', 'error')
+        
     return redirect(url_for('seller_customers'))
 
 @app.route('/admin')
@@ -3677,6 +3760,62 @@ def delete_invoice(invoice_id):
     except Exception as e:
         db.session.rollback()
         flash(f'Failed to delete invoice: {str(e)}', 'error')
+        
+    if is_bill:
+        return redirect(url_for('seller_bills'))
+    return redirect(url_for('seller_invoices'))
+
+@app.route('/seller/invoices/bulk_delete', methods=['POST'])
+@login_required
+@role_required('seller')
+def bulk_delete_invoices():
+    is_bill = request.form.get('is_bill') == 'true' or request.args.get('tab') == 'bills'
+    try:
+        invoice_ids = request.form.getlist('invoice_ids')
+        if not invoice_ids:
+            flash('No items selected for deletion.', 'warning')
+            return redirect(url_for('seller_bills' if is_bill else 'seller_invoices'))
+        
+        deleted_count = 0
+        for inv_id in invoice_ids:
+            invoice = Invoice.query.filter_by(invoice_no=inv_id, s_id=session['user_id']).first()
+            if not invoice:
+                continue
+            
+            is_bill = is_bill or invoice.is_bill
+            
+            # Log activity before deletion
+            log_activity('invoice_deleted', f'Deleted {"bill" if invoice.is_bill else "invoice"} {inv_id} for {invoice.customer.c_name if invoice.customer else "Unknown Customer"}')
+            
+            # Restore product stock if not cancelled and not a bill
+            if invoice.status != 'cancelled' and not invoice.is_bill:
+                for item in invoice.items:
+                    product = item.product
+                    if product:
+                        product.p_stock = product.p_stock + item.item_quantity
+            
+            original_file = invoice.original_file
+            processed_file = invoice.processed_file
+            
+            db.session.delete(invoice)
+            deleted_count += 1
+            
+            if original_file:
+                delete_file_from_storage(original_file)
+            if processed_file:
+                delete_file_from_storage(processed_file)
+                
+        db.session.commit()
+        
+        if deleted_count > 0:
+            item_type = "bill(s)" if is_bill else "invoice(s)"
+            flash(f'Successfully deleted {deleted_count} {item_type}!', 'success')
+        else:
+            flash('No matching items found to delete.', 'error')
+            
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Failed to delete items: {str(e)}', 'error')
         
     if is_bill:
         return redirect(url_for('seller_bills'))
