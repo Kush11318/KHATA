@@ -178,19 +178,17 @@ class AIAssistant {
     getWelcomeMessage(lang) {
         const welcomeTexts = {
             'en-IN': `Hi! I can help you:<br>
-                      • <strong>Database Insights:</strong> "Show business insights" or "How is business?"<br>
-                      • <strong>Voice Navigation:</strong> "Go to products", "Show analytics", "Create invoice"<br>
+                      • <strong>Database Insights:</strong> "Show business insights"<br>
+                      • <strong>Voice Navigation:</strong> "Go to products", "Create invoice"<br>
                       • <strong>Add products:</strong> "Add product Milk price 50 stock 100"<br>
-                      • <strong>Add customers:</strong> "Add customer John email john@example.com"<br>
-                      • <strong>Create invoices:</strong> "Bill for Riya: 2 milks and 1 bread"<br><br>
-                      Try saying a command or click one of the quick commands below!`,
+                      • <strong>Create invoices:</strong> "Bill for Riya: 2 milks and 1 bread"<br>
+                      <span style="display:inline-block; margin-top:5px; color:#475569;">Click a quick command below or speak!</span>`,
             'en-US': `Hi! I can help you:<br>
-                      • <strong>Database Insights:</strong> "Show business insights" or "How is business?"<br>
-                      • <strong>Voice Navigation:</strong> "Go to products", "Show analytics", "Create invoice"<br>
+                      • <strong>Database Insights:</strong> "Show business insights"<br>
+                      • <strong>Voice Navigation:</strong> "Go to products", "Create invoice"<br>
                       • <strong>Add products:</strong> "Add product Milk price 50 stock 100"<br>
-                      • <strong>Add customers:</strong> "Add customer John email john@example.com"<br>
-                      • <strong>Create invoices:</strong> "Bill for Riya: 2 milks and 1 bread"<br><br>
-                      Try saying a command or click one of the quick commands below!`,
+                      • <strong>Create invoices:</strong> "Bill for Riya: 2 milks and 1 bread"<br>
+                      <span style="display:inline-block; margin-top:5px; color:#475569;">Click a quick command below or speak!</span>`,
             'hi-IN': `नमस्ते! मैं आपकी मदद कर सकता हूँ:<br>
                       • <strong>बिज़नेस इनसाइट्स:</strong> "बिजनेस कैसा चल रहा है" या "व्यापार रिपोर्ट दिखाएं"<br>
                       • <strong>नेविगेशन:</strong> "प्रोडक्ट्स पर जाएं", "एनालिटिक्स दिखाएं", "इनवॉइस बनाएं"<br>
@@ -278,7 +276,7 @@ class AIAssistant {
         const langPills = pills[lang] || pills['en-IN'];
         return langPills.map(p => `
             <button class="ai-pill-btn" onclick="window.aiAssistant.sendQuickCommand('${p.cmd}')">
-                <i class="fas ${p.icon}"></i> ${p.text}
+                <i class="fas ${p.icon}"></i> <span>${p.text}</span>
             </button>
         `).join('');
     }
@@ -304,7 +302,7 @@ class AIAssistant {
         container.className = 'ai-assistant-container';
         
         container.innerHTML = `
-            <button id="ai-assistant-btn" class="ai-assistant-btn" title="AI Assistant">
+            <button id="ai-assistant-btn" class="ai-assistant-btn" title="KHATA">
                 <div class="ai-btn-glow"></div>
                 <div class="ai-btn-ripple" id="ai-btn-ripple"></div>
                 <div class="ai-btn-content">
@@ -394,7 +392,7 @@ class AIAssistant {
             });
         }
 
-        // Create Chat Modal (hidden by default)
+        // Create Chat Modal (docked side panel, hidden by default)
         const modal = document.createElement('div');
         modal.id = 'ai-chat-modal';
         modal.className = 'ai-chat-modal';
@@ -403,18 +401,11 @@ class AIAssistant {
         const pillsHtml = this.getPillButtonsHtml(this.selectedLang);
         
         modal.innerHTML = `
+            <div id="ai-panel-resize-handle" class="ai-panel-resize-handle" title="Drag to resize panel">
+                <div class="resize-handle-bar"></div>
+            </div>
             <div class="ai-modal-header">
-                <h3 class="ai-modal-title"><i class="fas fa-robot"></i> Billing Assistant</h3>
-                <div class="ai-lang-container">
-                    <select id="ai-lang-select" class="ai-lang-select" title="Change Assistant Language">
-                        <option value="en-IN" ${this.selectedLang === 'en-IN' ? 'selected' : ''}>🇬🇧 English</option>
-                        <option value="hi-IN" ${this.selectedLang === 'hi-IN' ? 'selected' : ''}>🇮🇳 हिन्दी</option>
-                        <option value="fr-FR" ${this.selectedLang === 'fr-FR' ? 'selected' : ''}>🇫🇷 Français</option>
-                        <option value="es-ES" ${this.selectedLang === 'es-ES' ? 'selected' : ''}>🇪🇸 Español</option>
-                        <option value="de-DE" ${this.selectedLang === 'de-DE' ? 'selected' : ''}>🇩🇪 Deutsch</option>
-                        <option value="ja-JP" ${this.selectedLang === 'ja-JP' ? 'selected' : ''}>🇯🇵 日本語</option>
-                    </select>
-                </div>
+                <h3 class="ai-modal-title"><i class="fas fa-robot"></i> KHATA</h3>
                 <button id="ai-close-btn" class="ai-close-btn" title="Close">×</button>
             </div>
             <div id="ai-chat-messages" class="ai-messages">
@@ -437,6 +428,9 @@ class AIAssistant {
 
         document.body.appendChild(modal);
 
+        // Initialize drag resize handler
+        this.initResizeHandler(modal);
+
         // Main button toggle modal
         mainBtn.onclick = () => {
             if (modal.classList.contains('active')) {
@@ -450,21 +444,6 @@ class AIAssistant {
         document.getElementById('ai-close-btn').onclick = () => {
             this.closeChatModal();
         };
-        
-        // Language selector change
-        const langSelect = document.getElementById('ai-lang-select');
-        if (langSelect) {
-            langSelect.onchange = (e) => {
-                this.handleLanguageChange(e.target.value);
-            };
-        }
-        
-        // Close modal when clicking outside (on the modal backdrop)
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                this.closeChatModal();
-            }
-        });
 
         // Event listeners for text input
         document.getElementById('ai-send-btn').onclick = () => {
@@ -487,46 +466,200 @@ class AIAssistant {
         };
     }
 
+    initResizeHandler(modal) {
+        const handle = modal.querySelector('#ai-panel-resize-handle');
+        if (!handle) return;
+
+        // Restore saved width from localStorage if exists
+        const savedWidth = localStorage.getItem('ai_panel_width');
+        if (savedWidth) {
+            const widthVal = parseInt(savedWidth, 10);
+            if (!isNaN(widthVal) && widthVal >= 280 && widthVal <= Math.min(window.innerWidth * 0.85, 900)) {
+                document.documentElement.style.setProperty('--ai-panel-width', `${widthVal}px`);
+                modal.style.width = `${widthVal}px`;
+            }
+        }
+
+        let isResizing = false;
+        let startX = 0;
+        let startWidth = 0;
+
+        const onMouseDown = (e) => {
+            isResizing = true;
+            startX = e.clientX;
+            startWidth = modal.getBoundingClientRect().width;
+            
+            document.body.classList.add('ai-panel-resizing');
+            handle.classList.add('resizing');
+            
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+            e.preventDefault();
+        };
+
+        const updateResponsiveSpace = (width) => {
+            if (!document.body.classList.contains('ai-panel-open') || window.innerWidth <= 768) {
+                document.body.classList.remove('ai-space-mobile', 'ai-space-tablet');
+                return;
+            }
+            const remaining = window.innerWidth - width;
+            if (remaining < 768) {
+                document.body.classList.add('ai-space-mobile');
+                document.body.classList.remove('ai-space-tablet');
+            } else if (remaining < 1080) {
+                document.body.classList.add('ai-space-tablet');
+                document.body.classList.remove('ai-space-mobile');
+            } else {
+                document.body.classList.remove('ai-space-mobile', 'ai-space-tablet');
+            }
+        };
+        this.updateResponsiveSpace = updateResponsiveSpace;
+
+        const onMouseMove = (e) => {
+            if (!isResizing) return;
+            const deltaX = startX - e.clientX;
+            let newWidth = startWidth + deltaX;
+            
+            const minWidth = 280;
+            const maxWidth = Math.min(Math.max(window.innerWidth - 320, minWidth), 850);
+            newWidth = Math.max(minWidth, Math.min(newWidth, maxWidth));
+            
+            document.documentElement.style.setProperty('--ai-panel-width', `${newWidth}px`);
+            modal.style.width = `${newWidth}px`;
+            updateResponsiveSpace(newWidth);
+        };
+
+        const onMouseUp = () => {
+            if (!isResizing) return;
+            isResizing = false;
+            document.body.classList.remove('ai-panel-resizing');
+            handle.classList.remove('resizing');
+            
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
+            
+            const currentWidth = modal.getBoundingClientRect().width;
+            localStorage.setItem('ai_panel_width', Math.round(currentWidth));
+            updateResponsiveSpace(currentWidth);
+            window.dispatchEvent(new Event('resize'));
+        };
+
+        handle.addEventListener('mousedown', onMouseDown);
+
+        // Touch support for tablets/touchscreens
+        const onTouchStart = (e) => {
+            if (e.touches && e.touches.length === 1) {
+                isResizing = true;
+                startX = e.touches[0].clientX;
+                startWidth = modal.getBoundingClientRect().width;
+                document.body.classList.add('ai-panel-resizing');
+                handle.classList.add('resizing');
+                window.addEventListener('touchmove', onTouchMove, { passive: false });
+                window.addEventListener('touchend', onTouchEnd);
+            }
+        };
+
+        const onTouchMove = (e) => {
+            if (!isResizing || !e.touches || e.touches.length !== 1) return;
+            const deltaX = startX - e.touches[0].clientX;
+            let newWidth = startWidth + deltaX;
+            const minWidth = 280;
+            const maxWidth = Math.min(Math.max(window.innerWidth - 320, minWidth), 850);
+            newWidth = Math.max(minWidth, Math.min(newWidth, maxWidth));
+            document.documentElement.style.setProperty('--ai-panel-width', `${newWidth}px`);
+            modal.style.width = `${newWidth}px`;
+            updateResponsiveSpace(newWidth);
+            e.preventDefault();
+        };
+
+        const onTouchEnd = () => {
+            if (!isResizing) return;
+            isResizing = false;
+            document.body.classList.remove('ai-panel-resizing');
+            handle.classList.remove('resizing');
+            window.removeEventListener('touchmove', onTouchMove);
+            window.removeEventListener('touchend', onTouchEnd);
+            const currentWidth = modal.getBoundingClientRect().width;
+            localStorage.setItem('ai_panel_width', Math.round(currentWidth));
+            updateResponsiveSpace(currentWidth);
+            window.dispatchEvent(new Event('resize'));
+        };
+
+        handle.addEventListener('touchstart', onTouchStart, { passive: true });
+
+        window.addEventListener('resize', () => {
+            if (modal.classList.contains('active')) {
+                updateResponsiveSpace(modal.getBoundingClientRect().width);
+            }
+        });
+    }
+
     openChatModal() {
         const modal = document.getElementById('ai-chat-modal');
         if (modal) {
             modal.classList.add('active');
+            document.body.classList.add('ai-panel-open');
             
-            // GSAP elastic scale-expand opening animation from the bottom-right trigger button
+            const isMobile = window.innerWidth <= 768;
+            const currentW = isMobile ? window.innerWidth : (modal.getBoundingClientRect().width || 385);
+            if (this.updateResponsiveSpace) {
+                this.updateResponsiveSpace(currentW);
+            }
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 320);
+            
+            // GSAP slide in animation
             if (typeof gsap !== 'undefined') {
-                gsap.fromTo(modal,
-                    { opacity: 0, scale: 0.3, y: 50, x: 50 },
-                    { opacity: 1, scale: 1, y: 0, x: 0, duration: 0.5, ease: 'back.out(1.4)' }
-                );
+                gsap.killTweensOf(modal);
+                if (isMobile) {
+                    // Mobile: slide up from bottom as 40% height bottom sheet
+                    gsap.fromTo(modal,
+                        { y: '100%', x: '0%', opacity: 1 },
+                        { y: '0%', x: '0%', opacity: 1, duration: 0.32, ease: 'power2.out' }
+                    );
+                } else {
+                    // Desktop: slide in from right edge
+                    gsap.fromTo(modal,
+                        { x: '100%', y: '0%', opacity: 1 },
+                        { x: '0%', y: '0%', opacity: 1, duration: 0.32, ease: 'power2.out' }
+                    );
+                }
 
                 // Stagger reveal quick action command pills
                 const pills = modal.querySelectorAll('.ai-pill-btn');
                 if (pills.length > 0) {
                     gsap.fromTo(pills,
-                        { opacity: 0, y: 15, scale: 0.9 },
-                        { opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.45, ease: 'back.out(1.5)', delay: 0.2 }
+                        { opacity: 0, y: 10, scale: 0.95 },
+                        { opacity: 1, y: 0, scale: 1, stagger: 0.05, duration: 0.3, ease: 'power2.out', delay: 0.1 }
                     );
                 }
             }
             
             const input = document.getElementById('ai-text-input');
             if (input) input.focus();
+
+            const messagesContainer = document.getElementById('ai-chat-messages');
+            if (messagesContainer) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
         }
     }
 
     closeChatModal() {
         const modal = document.getElementById('ai-chat-modal');
         if (modal) {
+            document.body.classList.remove('ai-panel-open', 'ai-space-mobile', 'ai-space-tablet');
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
             if (typeof gsap !== 'undefined') {
+                gsap.killTweensOf(modal);
+                const isMobile = window.innerWidth <= 768;
+                const animProps = isMobile ? { y: '100%' } : { x: '100%' };
                 gsap.to(modal, {
-                    opacity: 0,
-                    scale: 0.3,
-                    y: 50,
-                    x: 50,
-                    duration: 0.35,
+                    ...animProps,
+                    duration: 0.25,
                     ease: 'power2.in',
                     onComplete: () => {
                         modal.classList.remove('active');
+                        gsap.set(modal, { clearProps: 'transform' });
                     }
                 });
             } else {

@@ -249,6 +249,172 @@
     white-space: nowrap !important;
     color: #1e293b !important;
 }
+
+/* Filter Toggle Button & Filter Bubbles */
+.comic-filter-toggle-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.comic-filter-toggle-btn:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 5px 5px 0px #000000 !important;
+    background-color: #fafafa !important;
+}
+.comic-filter-toggle-btn:active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0px #000000 !important;
+}
+
+.filter-bubble {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    background: #ffffff !important;
+    border: 2px solid #000000 !important;
+    border-radius: 9999px !important;
+    box-shadow: 2.5px 2.5px 0px #000000 !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #1e293b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    transition: all 0.18s ease !important;
+    line-height: 1 !important;
+}
+.filter-bubble:hover {
+    transform: translateY(-1.5px) !important;
+    box-shadow: 3.5px 3.5px 0px #000000 !important;
+}
+
+.filter-bubble-paid {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+}
+.filter-bubble-pending {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+}
+.filter-bubble-overdue {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+}
+
+.bubble-remove {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    opacity: 0.65 !important;
+    transition: all 0.15s ease !important;
+}
+.bubble-remove:hover {
+    opacity: 1 !important;
+    color: #ef4444 !important;
+    transform: scale(1.25) !important;
+}
+
+/* Expandable Header Quick Search Bar */
+.expandable-search-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.search-bar-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 2.5px solid #000000;
+    box-shadow: 3px 3px 0px #000000;
+    border-radius: 12px;
+    height: 44px;
+    box-sizing: border-box;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.search-bar-input-wrapper:hover {
+    box-shadow: 5px 5px 0px #000000;
+    transform: translate(-1px, -1px);
+}
+
+.search-bar-input-wrapper.is-collapsed {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.search-bar-input-wrapper.is-expanded {
+    width: 290px;
+    max-width: calc(100vw - 80px);
+    padding: 0 10px 0 14px;
+}
+
+.header-search-input {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    width: 100% !important;
+    margin: 0 4px !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+.header-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #000000;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    transition: transform 0.15s ease;
+}
+
+.header-search-btn:hover {
+    transform: scale(1.15);
+}
+
+.header-search-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    color: #64748b;
+    font-size: 13px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+}
+
+.header-search-close-btn:hover {
+    color: #ef4444;
+    transform: scale(1.2);
+}
 </style>
 
 <div class="dashboard">
@@ -263,6 +429,7 @@
                     <span>Delete Selected (<span id="selectedInvoiceCount">0</span>)</span>
                 </button>
                 {% endif %}
+
                 <a href="{{ url_for('create_invoice') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
                     <i class="fas fa-plus"></i>
                     Create Invoice
@@ -276,6 +443,7 @@
                     <span>Delete Selected (<span id="selectedBillCount">0</span>)</span>
                 </button>
                 {% endif %}
+
                 <form id="digitize-form" action="{{ url_for('upload_bill') }}" method="post" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 12px; margin: 0;">
                     <input type="hidden" name="convert_file" id="convert-file-input" value="false">
                     <input type="file" id="bill-file" name="bill_file" accept=".pdf,image/*,.docx,.doc,.xlsx,.xls,.txt,.heic,.webp,.tiff,.gif" style="display: none;" onchange="submitDigitizeForm()">
@@ -287,17 +455,92 @@
         </div>
     </div>
 
-    <!-- Premium Sliding Tab Menu -->
-    <div class="tabs-container" style="display: flex; justify-content: center; margin-bottom: 24px;">
-        <div class="sliding-tabs" style="position: relative; display: flex; background: #e2e8f0; border: 2.5px solid #000000; border-radius: 12px; padding: 4px; box-shadow: 4px 4px 0px #000000; width: 400px; max-width: 100%;">
+    <!-- Tabs and Inline Filter Bar -->
+    <div class="tabs-and-filter-bar" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <!-- Sliding Tabs -->
+        <div class="sliding-tabs" style="position: relative; display: flex; background: #e2e8f0; border: 2.5px solid #000000; border-radius: 12px; padding: 4px; box-shadow: 4px 4px 0px #000000; width: 340px; max-width: 100%;">
             <div id="tab-active-indicator" class="{% if active_tab == 'bills' %}bills-active{% endif %}" style="position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: #ffffff; border: 2.5px solid #000000; border-radius: 8px; transition: none; box-sizing: border-box; z-index: 1;"></div>
-            <button type="button" class="tab-btn active" id="btn-tab-invoices" onclick="switchTab('invoices')" style="flex: 1; border: none; background: none; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 800; padding: 10px 0; cursor: pointer; position: relative; z-index: 2; color: #000000; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">Sales Invoices</button>
-            <button type="button" class="tab-btn" id="btn-tab-bills" onclick="switchTab('bills')" style="flex: 1; border: none; background: none; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 800; padding: 10px 0; cursor: pointer; position: relative; z-index: 2; color: #475569; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">Scanned Bills</button>
+            <button type="button" class="tab-btn active" id="btn-tab-invoices" onclick="switchTab('invoices')" style="flex: 1; border: none; background: none; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 800; padding: 9px 0; cursor: pointer; position: relative; z-index: 2; color: #000000; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">Sales Invoices</button>
+            <button type="button" class="tab-btn" id="btn-tab-bills" onclick="switchTab('bills')" style="flex: 1; border: none; background: none; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 800; padding: 9px 0; cursor: pointer; position: relative; z-index: 2; color: #475569; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">Scanned Bills</button>
+        </div>
+
+        <!-- Filter Maximize / Toggle Button (Inline with Sales Invoices) -->
+        <button type="button" id="toggleFilterSectionBtn" onclick="toggleFilterPanel()" class="comic-filter-toggle-btn" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; background: #ffffff; border: 2.5px solid #000000; border-radius: 12px; box-shadow: 3px 3px 0px #000000; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
+            <i class="fas fa-sliders-h" style="font-size: 13px;"></i>
+            <span id="filterToggleText">Filters</span>
+            {% if (customer_q or status or start_date or end_date or min_amount or max_amount) %}
+            <span style="display: inline-flex; align-items: center; justify-content: center; width: 7px; height: 7px; background: #4648d4; border-radius: 50%;"></span>
+            {% endif %}
+            <i id="filterToggleIcon" class="fas fa-chevron-down" style="font-size: 11px; transition: transform 0.25s ease; margin-left: 2px;"></i>
+        </button>
+
+        <!-- Quick Expandable Search Button right next to Filters button -->
+        <div class="expandable-search-wrapper" id="headerSearchContainer">
+            <form method="get" action="{{ url_for('seller_invoices') }}" id="headerSearchForm" style="margin: 0; display: inline-flex; align-items: center;">
+                <input type="hidden" name="tab" id="header-search-tab" value="{{ active_tab }}">
+                {% if status %}
+                <input type="hidden" name="status" value="{{ status }}">
+                {% endif %}
+                
+                <div id="searchBarInputWrapper" class="search-bar-input-wrapper {% if q %}is-expanded{% else %}is-collapsed{% endif %}">
+                    <button type="button" class="header-search-btn" id="headerSearchTriggerBtn" onclick="toggleHeaderSearch(event, this)" title="Search">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <input type="text" id="headerSearchInput" name="q" value="{{ q or '' }}" class="header-search-input" placeholder="Search date, amount, status, customer, item..." autocomplete="off" style="{% if not q %}display: none;{% endif %}" onkeydown="handleSearchKeydown(event, this)">
+                    <button type="button" class="header-search-close-btn" id="headerSearchCloseBtn" onclick="clearHeaderSearch(event, this)" title="Clear search" style="{% if not q %}display: none;{% endif %}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Small Bubbles to the Right of the Search Bar -->
+        <div id="applied-filter-bubbles" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            {% if q %}
+            <span class="filter-bubble" title="Active search query">
+                <i class="fas fa-search" style="font-size: 10px; opacity: 0.7;"></i>
+                <span>Search: "<strong>{{ q }}</strong>"</span>
+                <a href="{{ url_for('seller_invoices', customer=customer_q, status=status, start_date=start_date, end_date=end_date, min_amount=min_amount, max_amount=max_amount, tab=active_tab) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if customer_q %}
+            <span class="filter-bubble" title="Customer filter">
+                <span>Customer: <strong>{{ customer_q }}</strong></span>
+                <a href="{{ url_for('seller_invoices', q=q, status=status, start_date=start_date, end_date=end_date, min_amount=min_amount, max_amount=max_amount, tab=active_tab) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if status %}
+            <span class="filter-bubble {% if status == 'paid' %}filter-bubble-paid{% elif status == 'pending' %}filter-bubble-pending{% elif status == 'overdue' %}filter-bubble-overdue{% endif %}" title="Status filter">
+                <span style="display: inline-block; width: 7px; height: 7px; border-radius: 50%;" class="{% if status == 'paid' %}bg-emerald-600{% elif status == 'pending' %}bg-amber-500{% elif status == 'overdue' %}bg-rose-600{% else %}bg-slate-500{% endif %}"></span>
+                <span>{{ status.title() }}</span>
+                <a href="{{ url_for('seller_invoices', q=q, customer=customer_q, start_date=start_date, end_date=end_date, min_amount=min_amount, max_amount=max_amount, tab=active_tab) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if start_date or end_date %}
+            <span class="filter-bubble" title="Date Range filter">
+                <span>Date: <strong>{% if start_date and end_date %}{{ start_date }} &rarr; {{ end_date }}{% elif start_date %}From {{ start_date }}{% else %}To {{ end_date }}{% endif %}</strong></span>
+                <a href="{{ url_for('seller_invoices', q=q, customer=customer_q, status=status, min_amount=min_amount, max_amount=max_amount, tab=active_tab) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if min_amount or max_amount %}
+            <span class="filter-bubble" title="Amount Range filter">
+                <span>Amt: <strong>{% if min_amount and max_amount %}₹{{ min_amount }}-₹{{ max_amount }}{% elif min_amount %}≥₹{{ min_amount }}{% else %}≤₹{{ max_amount }}{% endif %}</strong></span>
+                <a href="{{ url_for('seller_invoices', q=q, customer=customer_q, status=status, start_date=start_date, end_date=end_date, tab=active_tab) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if (q or customer_q or status or start_date or end_date or min_amount or max_amount) %}
+            <a href="{{ url_for('seller_invoices', tab=active_tab) }}" class="clear-all-link" style="font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: #ef4444; text-decoration: underline; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 6px; transition: color 0.15s ease;" title="Clear all applied filters">Clear All</a>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Beautiful, Neo-Brutalist Reorganized Filter Section -->
-    <div class="card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px;">
+    <!-- Beautiful, Neo-Brutalist Reorganized Filter Section (Minimized by default) -->
+    <div id="filter-panel-card" class="card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px; display: none;">
         <form method="get" class="filter-form" style="margin: 0;">
             <input type="hidden" name="tab" id="active-tab-input" value="{{ active_tab }}">
             <!-- Row 1: Main Search and Status -->
@@ -322,15 +565,8 @@
                 </div>
             </div>
 
-            <!-- Expandable Advanced Filters Toggle -->
-            <div style="margin-bottom: 16px;">
-                <button type="button" class="btn-adv-filters-toggle" onclick="toggleAdvancedFilters()" style="background: none; border: none; color: #4f46e5; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 0;">
-                    <i id="adv-filters-icon" class="fas fa-chevron-right" style="transition: transform 0.2s;"></i> Advanced Filters
-                </button>
-            </div>
-
-            <!-- Row 2: Advanced Filters (Hidden by default) -->
-            <div id="advanced-filters" style="display: none; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 16px; margin-bottom: 16px;">
+            <!-- Row 2: Dates and Amounts (Directly visible) -->
+            <div id="advanced-filters" style="display: block; border-top: 1px dashed rgba(0,0,0,0.1); padding-top: 16px; margin-bottom: 16px;">
                 <div class="filter-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
                     <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
                         <label class="form-label" for="start_date" style="font-weight: 600; margin-bottom: 6px; font-size: 13px;">From Date</label>
@@ -367,8 +603,11 @@
         <div id="invoices-section">
         {% if invoices %}
         <form id="bulkDeleteInvoicesForm" method="post" action="{{ url_for('bulk_delete_invoices') }}">
-        <div class="card">
-            <table class="table">
+        <div class="card" style="padding: 16px;">
+            <!-- Desktop Table View -->
+            <div class="desktop-table-view">
+                <div class="overflow-x-auto" style="width: 100%; -webkit-overflow-scrolling: touch;">
+            <table class="table" style="min-width: 650px;">
                 <thead>
                     <tr>
                         <th>Invoice No</th>
@@ -446,6 +685,68 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
+            </div> <!-- /desktop-table-view -->
+
+            <!-- Mobile Grid View: Vertically lists invoices with no cut-off! -->
+            <div class="mobile-cards-grid">
+                {% for invoice in invoices %}
+                <div class="mobile-invoice-card invoice-clickable-row cursor-pointer" data-view-url="{{ url_for('view_invoice', invoice_id=invoice.id) }}" title="Click to view invoice {{ invoice.id }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; transition: all 0.2s ease;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <span style="font-size: 13px; font-weight: 900; color: #0f172a; font-family: monospace;">{{ invoice.id }}</span>
+                                <span class="status-badge status-{{ invoice.status }}" style="font-size: 10px; padding: 2px 7px;">
+                                    {{ invoice.status.title() }}
+                                </span>
+                            </div>
+                            <h4 style="margin: 0; font-size: 15px; font-weight: 850; color: #0f172a;">{{ invoice.customer_name }}</h4>
+                            {% if invoice.customer_email %}<div style="font-size: 12px; color: #64748b;">{{ invoice.customer_email }}</div>{% endif %}
+                        </div>
+                        <input
+                            type="checkbox"
+                            name="invoice_ids"
+                            value="{{ invoice.id }}"
+                            class="invoice-checkbox row-invoice-checkbox cursor-pointer"
+                            title="Select invoice {{ invoice.id }}"
+                            style="width: 20px; height: 20px; flex-shrink: 0;"
+                            onclick="event.stopPropagation();"
+                        />
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1.5px solid #f1f5f9; border-bottom: 1.5px solid #f1f5f9; margin: 8px 0; font-size: 12px; color: #64748b;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ invoice.date }}</span>
+                        </div>
+                        {% if invoice.due_date_str %}
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Due: {{ invoice.due_date_str }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 4px;">
+                        <span style="font-size: 17px; font-weight: 950; color: #000000;">₹{{ "%.2f"|format(invoice.amount) }}</span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 11px; font-weight: 800; color: #4648d4; text-transform: uppercase;">View &rarr;</span>
+                            {% if invoice.status != 'paid' and invoice.status != 'cancelled' %}
+                            <a
+                                href="{{ url_for('edit_invoice', invoice_id=invoice.id) }}"
+                                class="modify-action-btn"
+                                title="Modify Invoice"
+                                onclick="event.stopPropagation();"
+                            >
+                                <i class="fas fa-edit modify-icon"></i>
+                                <span class="modify-text" style="display: inline-block;">Modify</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
          </div>
         </form>
         {% else %}
@@ -468,8 +769,11 @@
         {% if bills %}
         <form id="bulkDeleteBillsForm" method="post" action="{{ url_for('bulk_delete_invoices') }}">
         <input type="hidden" name="is_bill" value="true">
-        <div class="card">
-            <table class="table">
+        <div class="card" style="padding: 16px;">
+            <!-- Desktop Table View -->
+            <div class="desktop-table-view">
+                <div class="overflow-x-auto" style="width: 100%; -webkit-overflow-scrolling: touch;">
+            <table class="table" style="min-width: 650px;">
                 <thead>
                     <tr>
                         <th>Bill No</th>
@@ -581,6 +885,83 @@
                     {% endfor %}
                 </tbody>
             </table>
+            </div>
+            </div> <!-- /desktop-table-view -->
+
+            <!-- Mobile Grid View: Vertically lists bills with no cut-off! -->
+            <div class="mobile-cards-grid">
+                {% for bill in bills %}
+                {% if bill.original_file %}
+                    {% if bill.original_file.startswith('http') %}
+                        {% set orig_url = bill.original_file %}
+                    {% else %}
+                        {% set orig_url = url_for('static', filename=bill.original_file) %}
+                    {% endif %}
+                {% endif %}
+                <div class="mobile-bill-card invoice-clickable-row cursor-pointer" data-view-url="{{ url_for('view_invoice', invoice_id=bill.id) }}" title="Click to view bill {{ bill.id }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; transition: all 0.2s ease;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                <span style="font-size: 13px; font-weight: 900; color: #0f172a; font-family: monospace;">{{ bill.id }}</span>
+                                <span class="status-badge status-{{ bill.status }}" style="font-size: 10px; padding: 2px 7px;">
+                                    {{ bill.status.title() }}
+                                </span>
+                            </div>
+                            <h4 style="margin: 0; font-size: 15px; font-weight: 850; color: #0f172a;">{{ bill.customer_name if bill.customer_name else 'Vendor Bill' }}</h4>
+                        </div>
+                        <input
+                            type="checkbox"
+                            name="invoice_ids"
+                            value="{{ bill.id }}"
+                            class="invoice-checkbox row-bill-checkbox cursor-pointer"
+                            title="Select bill {{ bill.id }}"
+                            style="width: 20px; height: 20px; flex-shrink: 0;"
+                            onclick="event.stopPropagation();"
+                        />
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-top: 1.5px solid #f1f5f9; border-bottom: 1.5px solid #f1f5f9; margin: 8px 0; font-size: 12px; color: #64748b;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar"></i>
+                            <span>{{ bill.date }}</span>
+                        </div>
+                        {% if bill.due_date_str %}
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Due: {{ bill.due_date_str }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 4px;">
+                        <span style="font-size: 17px; font-weight: 950; color: #000000;">₹{{ "%.2f"|format(bill.amount) }}</span>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            {% if bill.original_file %}
+                            <button type="button" 
+                                    onclick="event.stopPropagation(); openDocumentViewer(this.getAttribute('data-url'), this.getAttribute('data-id'), this.getAttribute('data-notes'))"
+                                    data-url="{{ orig_url }}"
+                                    data-id="{{ bill.id }}"
+                                    data-notes="{{ bill.notes|default('', true) }}"
+                                    class="btn btn-outline btn-sm" 
+                                    title="View Original Document" 
+                                    style="border-color: #10b981; color: #10b981; min-width: 32px; padding: 0 8px; height: 30px !important;">
+                                <i class="fas fa-file-image"></i>
+                            </button>
+                            {% endif %}
+                            <a
+                                href="{{ url_for('edit_invoice', invoice_id=bill.id) }}"
+                                class="modify-action-btn"
+                                title="Modify Bill"
+                                onclick="event.stopPropagation();"
+                            >
+                                <i class="fas fa-edit modify-icon"></i>
+                                <span class="modify-text" style="display: inline-block;">Modify</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
         </form>
         {% else %}
@@ -700,6 +1081,8 @@
 
         function updateFiltersAndLabels(isBills) {
             tabInput.value = isBills ? 'bills' : 'invoices';
+            const hTab = document.getElementById('header-search-tab');
+            if (hTab) hTab.value = isBills ? 'bills' : 'invoices';
             
             const newUrl = new URL(window.location.href);
             newUrl.searchParams.set('tab', isBills ? 'bills' : 'invoices');
@@ -902,6 +1285,76 @@
         }
         
         document.getElementById('digitize-form').submit();
+    }
+
+    function toggleHeaderSearch(e, btn) {
+        if (e) e.preventDefault();
+        const container = btn ? btn.closest('.expandable-search-wrapper') : document.getElementById('headerSearchContainer');
+        if (!container) return;
+        const wrapper = container.querySelector('.search-bar-input-wrapper');
+        const input = container.querySelector('.header-search-input');
+        const closeBtn = container.querySelector('.header-search-close-btn');
+        const form = container.querySelector('form');
+
+        if (wrapper.classList.contains('is-collapsed')) {
+            wrapper.classList.remove('is-collapsed');
+            wrapper.classList.add('is-expanded');
+            input.style.display = 'block';
+            closeBtn.style.display = 'flex';
+            setTimeout(() => input.focus(), 120);
+        } else {
+            // If already expanded
+            if (input && input.value.trim().length > 0) {
+                if (form) form.submit();
+            } else {
+                clearHeaderSearch(e, btn);
+            }
+        }
+    }
+
+    function clearHeaderSearch(e, btn) {
+        if (e) e.preventDefault();
+        const container = btn ? btn.closest('.expandable-search-wrapper') : document.getElementById('headerSearchContainer');
+        if (!container) return;
+        const wrapper = container.querySelector('.search-bar-input-wrapper');
+        const input = container.querySelector('.header-search-input');
+        const closeBtn = container.querySelector('.header-search-close-btn');
+        
+        const hadQuery = "{{ q or '' }}".length > 0;
+        if (input) input.value = '';
+
+        if (hadQuery) {
+            window.location.href = "{{ url_for('seller_invoices', customer=customer_q, status=status, start_date=start_date, end_date=end_date, min_amount=min_amount, max_amount=max_amount, tab=active_tab) }}";
+            return;
+        }
+
+        wrapper.classList.remove('is-expanded');
+        wrapper.classList.add('is-collapsed');
+        if (input) input.style.display = 'none';
+        if (closeBtn) closeBtn.style.display = 'none';
+    }
+
+    function handleSearchKeydown(e, inputEl) {
+        if (e.key === 'Escape') {
+            clearHeaderSearch(e, inputEl);
+        }
+    }
+
+    function toggleFilterPanel() {
+        const panel = document.getElementById('filter-panel-card');
+        const icon = document.getElementById('filterToggleIcon');
+        const text = document.getElementById('filterToggleText');
+        if (!panel) return;
+        const isHidden = (panel.style.display === 'none' || panel.style.display === '');
+        if (isHidden) {
+            panel.style.display = 'block';
+            if (icon) icon.style.transform = 'rotate(180deg)';
+            if (text) text.textContent = 'Hide Filters';
+        } else {
+            panel.style.display = 'none';
+            if (icon) icon.style.transform = 'rotate(0deg)';
+            if (text) text.textContent = 'Filters';
+        }
     }
 
     function toggleAdvancedFilters() {
@@ -1112,7 +1565,11 @@
     window.submitDigitizeForm = submitDigitizeForm;
     window.closeConversionModal = closeConversionModal;
     window.confirmConversion = confirmConversion;
+    window.toggleFilterPanel = toggleFilterPanel;
     window.toggleAdvancedFilters = toggleAdvancedFilters;
+    window.toggleHeaderSearch = toggleHeaderSearch;
+    window.clearHeaderSearch = clearHeaderSearch;
+    window.handleSearchKeydown = handleSearchKeydown;
 })();
 </script>
 {% endblock %}

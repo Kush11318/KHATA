@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Edit Product - Khata{% endblock %}
 
@@ -11,8 +11,13 @@
 
 {% block content %}
 <div class="dashboard">
-    <div class="section-header">
-        <h2 class="section-title">Edit Product</h2>
+    <div class="section-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_products') }}')" class="back-arrow-btn" title="Back to Products">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 class="section-title" style="margin: 0;">Edit Product</h2>
+        </div>
         <a href="{{ url_for('seller_products') }}" class="btn btn-outline">
             <i class="fas fa-arrow-left"></i>
             Back to Products
@@ -29,6 +34,17 @@
                     class="form-input"
                     value="{{ product.name }}"
                     required
+                />
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Company / Brand</label>
+                <input
+                    type="text"
+                    name="brand"
+                    class="form-input"
+                    placeholder="Enter brand or company name"
+                    value="{{ product.brand }}"
                 />
             </div>
 
@@ -66,7 +82,58 @@
                 >{{ product.description }}</textarea>
             </div>
 
-            <div class="form-actions">
+            <!-- Inward Inventory Batches Section -->
+            <div style="margin-top: 28px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-boxes" style="color: #4648d4; font-size: 18px;"></i>
+                        <h3 style="font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; text-transform: uppercase; margin: 0; color: #0f172a; letter-spacing: -0.2px;">
+                            Inward Inventory Batches & Lot Tracking
+                        </h3>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="addNewBatchRow()" style="font-size: 11.5px; height: 32px; padding: 0 12px;">
+                        <i class="fas fa-plus mr-1"></i> Add Batch
+                    </button>
+                </div>
+
+                <div id="batchRowsContainer">
+                    {% for batch in batches %}
+                    <div class="batch-edit-row" id="row-{{ batch.batch_id }}" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px;">
+                        <input type="hidden" name="batch_id[]" value="{{ batch.batch_id }}">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) 40px; gap: 12px; align-items: flex-end;">
+                            <div class="form-group mb-0">
+                                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Batch Code *</label>
+                                <input type="text" name="batch_number[]" value="{{ batch.batch_number }}" class="form-input" required>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Distributor / Vendor *</label>
+                                <input type="text" name="distributor_name[]" value="{{ batch.distributor_name }}" class="form-input" required>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Receipt Date</label>
+                                <input type="date" name="receipt_date[]" value="{{ batch.receipt_date.strftime('%Y-%m-%d') if batch.receipt_date else '' }}" class="form-input">
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Initial Qty</label>
+                                <input type="number" name="initial_qty[]" value="{{ batch.initial_qty }}" min="0" class="form-input" required>
+                            </div>
+                            <div class="form-group mb-0">
+                                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Remaining Qty</label>
+                                <input type="number" name="remaining_qty[]" value="{{ batch.remaining_qty }}" min="0" class="form-input batch-rem-input" oninput="recalculateStock()" required>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="removeBatchRow('{{ batch.batch_id }}')" style="color: #dc2626; border-color: #fca5a5; height: 38px; width: 38px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Remove Batch">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div id="deletedBatchesContainer"></div>
+            </div>
+
+            <div class="form-actions" style="margin-top: 24px;">
                 <a href="{{ url_for('seller_products') }}" class="btn btn-outline">
                     Cancel
                 </a>
@@ -78,4 +145,79 @@
         </form>
     </div>
 </div>
+
+<script>
+function recalculateStock() {
+    const remInputs = document.querySelectorAll('.batch-rem-input');
+    let total = 0;
+    remInputs.forEach(input => {
+        total += parseInt(input.value || 0, 10);
+    });
+    const stockInput = document.querySelector('input[name="stock"]');
+    if (stockInput && remInputs.length > 0) {
+        stockInput.value = total;
+    }
+}
+
+let newBatchCounter = 1;
+function addNewBatchRow() {
+    const container = document.getElementById('batchRowsContainer');
+    const newId = 'NEW_' + newBatchCounter++;
+    const today = new Date().toISOString().split('T')[0];
+    const defaultBatchNum = 'LOT-{{ product.p_id }}-B' + (document.querySelectorAll('.batch-edit-row').length + 1);
+
+    const row = document.createElement('div');
+    row.className = 'batch-edit-row';
+    row.id = 'row-' + newId;
+    row.style = 'background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px;';
+    row.innerHTML = `
+        <input type="hidden" name="batch_id[]" value="${newId}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) 40px; gap: 12px; align-items: flex-end;">
+            <div class="form-group mb-0">
+                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Batch Code *</label>
+                <input type="text" name="batch_number[]" value="${defaultBatchNum}" class="form-input" required>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Distributor / Vendor *</label>
+                <input type="text" name="distributor_name[]" placeholder="Distributor name" class="form-input" required>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Receipt Date</label>
+                <input type="date" name="receipt_date[]" value="${today}" class="form-input">
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Initial Qty</label>
+                <input type="number" name="initial_qty[]" value="50" min="0" class="form-input" required>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label" style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 4px;">Remaining Qty</label>
+                <input type="number" name="remaining_qty[]" value="50" min="0" class="form-input batch-rem-input" oninput="recalculateStock()" required>
+            </div>
+            <div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeBatchRow('${newId}')" style="color: #dc2626; border-color: #fca5a5; height: 38px; width: 38px; padding: 0; display: flex; align-items: center; justify-content: center;" title="Remove Batch">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(row);
+    recalculateStock();
+}
+
+function removeBatchRow(batchId) {
+    const row = document.getElementById('row-' + batchId);
+    if (row) {
+        if (!batchId.startsWith('NEW_')) {
+            const delContainer = document.getElementById('deletedBatchesContainer');
+            const hiddenDel = document.createElement('input');
+            hiddenDel.type = 'hidden';
+            hiddenDel.name = 'delete_batch_id[]';
+            hiddenDel.value = batchId;
+            delContainer.appendChild(hiddenDel);
+        }
+        row.remove();
+        recalculateStock();
+    }
+}
+</script>
 {% endblock %}

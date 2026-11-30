@@ -864,3 +864,70 @@ def parse_command_gemini(user_text, context, history, api_key, language):
         content = content[3:-3]
         
     return json.loads(content)
+
+
+def generate_invoice_summary(invoice):
+    """
+    Generates a concise AI summary of an invoice using Gemini/Groq if keys are configured,
+    with an intelligent structured fallback if keys are missing or calls fail.
+    """
+    items = invoice.items if hasattr(invoice, 'items') and invoice.items else []
+    items_desc = []
+    for item in items:
+        pname = item.product_name if hasattr(item, 'product_name') and item.product_name else (item.product.p_name if item.product else 'Item')
+        qty = item.quantity if hasattr(item, 'quantity') else item.item_quantity
+        items_desc.append(f"{qty}x {pname}")
+    
+    items_summary_str = ", ".join(items_desc) if items_desc else "General items"
+    amount_str = f"₹{float(invoice.amount):,.2f}" if invoice.amount else "₹0.00"
+    status_str = invoice.status.title() if invoice.status else "Pending"
+    
+    # Check if Gemini key is available for dynamic generative summary
+    keys = get_gemini_api_keys()
+    if keys:
+        try:
+            from google import genai
+            from google.genai import types
+            for key in keys:
+                try:
+                    client = genai.Client(api_key=key)
+                    prompt = (
+                        f"Summarize this invoice concisely in one brief sentence (under 16 words): "
+                        f"Invoice {getattr(invoice, 'invoice_no', getattr(invoice, 'id', ''))}, items: {items_summary_str}, "
+                        f"amount: {amount_str}, status: {status_str}."
+                    )
+                    res = client.models.generate_content(
+                        model='gemini-2.0-flash',
+                        contents=prompt,
+                    )
+                    if res and res.text:
+                        clean_text = res.text.strip().replace('"', '').replace('\n', ' ')
+                        if clean_text:
+                            return clean_text
+                except Exception as e:
+                    print(f"Gemini summary attempt failed with key: {e}")
+                    continue
+        except Exception:
+            pass
+
+    # Heuristic smart fallback summary (instant, clean, highly informative)
+    if items_desc:
+        if len(items_desc) <= 2:
+            item_part = ", ".join(items_desc)
+        else:
+            item_part = f"{items_desc[0]}, {items_desc[1]} (+{len(items_desc)-2} more)"
+    else:
+        item_part = "Direct billing"
+
+    if invoice.status == 'paid':
+        status_part = "Paid in full"
+    elif invoice.status == 'overdue':
+        due_date = getattr(invoice, 'due_date', None)
+        due = f" • Overdue since {due_date.strftime('%d %b')}" if due_date else " • Overdue"
+        status_part = f"Payment pending{due}"
+    else:
+        due_date = getattr(invoice, 'due_date', None)
+        due = f" • Due {due_date.strftime('%d %b')}" if due_date else ""
+        status_part = f"Payment pending{due}"
+
+    return f"{item_part} • {amount_str} • {status_part}"

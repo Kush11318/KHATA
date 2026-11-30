@@ -214,6 +214,67 @@
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         border-radius: 16px !important;
     }
+
+    .metric-card-link {
+        cursor: pointer;
+        text-decoration: none !important;
+        color: inherit !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    
+    .metric-card-link:hover {
+        transform: translate(-3px, -3px) !important;
+        box-shadow: 7px 7px 0px #000000 !important;
+        background-color: #fafafa !important;
+    }
+
+    .metric-card-link:hover .metric-title {
+        color: #4648d4 !important;
+    }
+
+    .metric-card-link:hover .metric-icon-hint {
+        opacity: 1 !important;
+        color: #4648d4 !important;
+        transform: translate(2px, -2px) !important;
+    }
+
+    .metric-icon-hint {
+        transition: all 0.2s ease !important;
+        opacity: 0.35 !important;
+    }
+
+    .status-chip-link {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        text-decoration: none !important;
+    }
+
+    .status-chip-link:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 3px 3px 0px #000000 !important;
+    }
+
+    .metric-sublink {
+        cursor: pointer;
+        text-decoration: none !important;
+        color: inherit !important;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .metric-sublink:hover {
+        background-color: #f8fafc !important;
+    }
+
+    .metric-sublink:hover .metric-title {
+        color: #4648d4 !important;
+    }
+
+    .metric-sublink:hover .metric-icon-hint {
+        opacity: 1 !important;
+        color: #4648d4 !important;
+        transform: translate(2px, -2px) !important;
+    }
     
     .activity-card:hover {
         transform: translate(-4px, -4px);
@@ -351,93 +412,108 @@
 <canvas height="1221" id="bg-canvas" width="1280"></canvas>
 
 <!-- Header Section -->
-<section class="mb-12 comic-card p-8 bg-surface-bright flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-  <div class="flex-grow">
-    <div class="flex items-center gap-3 mb-4">
-      <span class="comic-sticker-badge px-3 py-1 text-xs font-bold uppercase tracking-wider bg-yellow-300 text-black">Seller Dashboard</span>
-    </div>
-    <h1 class="font-display-lg text-4xl md:text-5xl text-on-surface font-black tracking-tight" style="font-family: 'Manrope', sans-serif; font-weight: 850;">
+<section class="relative mb-8 comic-card py-5 px-6 md:px-8 bg-surface-bright flex flex-col md:flex-row justify-between items-start gap-4">
+  <div class="flex-grow pr-0 md:pr-48">
+    <h1 class="font-display-lg text-3xl md:text-4xl text-on-surface font-black tracking-tight" style="font-family: 'Manrope', sans-serif; font-weight: 850;">
       Welcome back, <span class="text-secondary">{{ session.user_name }}</span>
     </h1>
-    <p class="text-on-surface-variant font-body-lg text-body-lg max-w-2xl mt-2" style="font-family: 'Inter', sans-serif;">
+    <p class="text-on-surface-variant font-body-md text-sm md:text-base max-w-2xl mt-1.5" style="font-family: 'Inter', sans-serif;">
       Overview of your financial performance for the last 30 days. Your accounts are looking healthy.
     </p>
   </div>
   
-  <!-- Stacked Neo-Brutalist Clock & Info Card -->
-  <div class="comic-card bg-white p-4 rounded-xl border-[2.5px] border-black shadow-[4px_4px_0px_0px_#000000] flex flex-col gap-2 min-w-[220px] w-full md:w-auto notranslate" translate="no">
-    <!-- Dynamic Greeting & Live Dot -->
-    <div class="flex items-center justify-between gap-4 text-xs font-bold uppercase tracking-wider text-on-surface-variant">
-      <span id="live-greeting" class="flex items-center gap-1.5">Greetings</span>
-      <span class="flex items-center gap-1.5 text-emerald-600">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Syncing
-      </span>
-    </div>
-    
-    <div class="border-t border-black my-1"></div>
-    
-    <!-- Time & Date Staged -->
-    <div class="flex flex-col">
-      <span id="live-time" class="font-display-lg text-2xl font-black text-on-surface tracking-tight">...</span>
-      <span id="live-date" class="text-xs font-bold text-on-surface-variant/80 mt-0.5">...</span>
-    </div>
-    
-    <!-- Additional info metrics -->
-    <div class="border-t border-black my-1"></div>
-    
-    <div class="flex justify-between items-center text-[10px] font-bold text-on-surface-variant/60 uppercase">
-      <span>Session Status</span>
-      <span class="text-black">Active</span>
-    </div>
+  <!-- Sleek Borderless Clock & Date in Top-Right Corner -->
+  <div class="md:absolute md:top-5 md:right-7 flex flex-col items-start md:items-end text-left md:text-right notranslate select-none" translate="no">
+    <span id="live-time" class="font-display-lg text-xl md:text-2xl font-black text-on-surface tracking-tight" style="font-family: 'Manrope', sans-serif;">...</span>
+    <span id="live-date" class="text-xs font-bold text-on-surface-variant/75 mt-0.5 tracking-wide" style="font-family: 'Inter', sans-serif;">...</span>
   </div>
 </section>
 
 <!-- Redesigned Metric Grid -->
 <section class="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-6 mb-12">
 <!-- Total Products -->
-<div class="metric-card bg-surface-bright bg-opacity-90 border p-8 rounded-2xl md:col-span-2 lg:col-span-3 flex flex-col items-start shadow-md animate-fade-in-up hover:border-primary border-outline border-primary" style="animation-delay: 0.1s;">
-<span class="text-black font-label-bold text-label-bold uppercase tracking-widest mb-6">Total Products</span>
-<span class="font-display-lg text-display-lg text-on-surface">{{ stats.total_products }}</span>
-</div>
+<a href="{{ url_for('seller_products') }}" class="metric-card metric-card-link bg-surface-bright bg-opacity-90 border p-8 rounded-2xl md:col-span-3 lg:col-span-3 flex flex-col justify-between shadow-md animate-fade-in-up border-outline border-primary group" style="animation-delay: 0.1s; text-decoration: none;">
+  <div class="w-full mb-6">
+    <span class="text-black uppercase tracking-wider metric-title transition-colors" style="font-size: 16px !important; font-weight: 900 !important; letter-spacing: 0.5px;">Total Products</span>
+  </div>
+  <div class="flex items-baseline justify-between w-full">
+    <span class="text-on-surface" style="font-size: clamp(36px, 8vw, 56px) !important; font-weight: 950 !important; line-height: 1 !important; letter-spacing: -2px; font-family: 'Manrope', sans-serif;">{{ stats.total_products }}</span>
+    <span class="text-xs font-black text-black/40 group-hover:text-black uppercase tracking-wider transition-colors flex items-center gap-1">
+      View <span class="material-symbols-outlined text-sm" translate="no">arrow_forward</span>
+    </span>
+  </div>
+</a>
 
 <!-- Total Customers -->
-<div class="metric-card bg-surface-bright bg-opacity-90 border p-8 rounded-2xl md:col-span-2 lg:col-span-3 flex flex-col items-start shadow-md animate-fade-in-up hover:border-primary border-outline border-primary" style="animation-delay: 0.2s;">
-<span class="text-black font-label-bold text-label-bold uppercase tracking-widest mb-6">Total Customers</span>
-<span class="font-display-lg text-display-lg text-on-surface">{{ stats.total_customers }}</span>
-</div>
+<a href="{{ url_for('seller_customers') }}" class="metric-card metric-card-link bg-surface-bright bg-opacity-90 border p-8 rounded-2xl md:col-span-3 lg:col-span-3 flex flex-col justify-between shadow-md animate-fade-in-up border-outline border-primary group" style="animation-delay: 0.2s; text-decoration: none;">
+  <div class="w-full mb-6">
+    <span class="text-black uppercase tracking-wider metric-title transition-colors" style="font-size: 16px !important; font-weight: 900 !important; letter-spacing: 0.5px;">Total Customers</span>
+  </div>
+  <div class="flex items-baseline justify-between w-full">
+    <span class="text-on-surface" style="font-size: clamp(36px, 8vw, 56px) !important; font-weight: 950 !important; line-height: 1 !important; letter-spacing: -2px; font-family: 'Manrope', sans-serif;">{{ stats.total_customers }}</span>
+    <span class="text-xs font-black text-black/40 group-hover:text-black uppercase tracking-wider transition-colors flex items-center gap-1">
+      View <span class="material-symbols-outlined text-sm" translate="no">arrow_forward</span>
+    </span>
+  </div>
+</a>
 
-<!-- Total Invoices -->
-<div class="metric-card bg-surface-bright bg-opacity-90 border p-8 rounded-2xl md:col-span-2 lg:col-span-3 flex flex-col items-start shadow-md animate-fade-in-up hover:border-primary border-outline border-primary" style="animation-delay: 0.3s;">
-<span class="text-black font-label-bold text-label-bold uppercase tracking-widest mb-6">Total Invoices</span>
-<div class="flex items-baseline gap-2">
-<span class="font-display-lg text-display-lg text-on-surface">{{ stats.total_invoices }}</span>
-</div>
-</div>
+<!-- Total Invoices & Status Filters (Merged) -->
+<div class="metric-card bg-surface-bright bg-opacity-90 border rounded-2xl md:col-span-6 lg:col-span-6 flex flex-col sm:flex-row items-stretch shadow-md animate-fade-in-up border-outline border-primary overflow-hidden" style="animation-delay: 0.3s; padding: 0;">
+  <!-- Total Invoices Quick Link -->
+  <a href="{{ url_for('seller_invoices') }}" class="metric-sublink flex-1 flex flex-col justify-between p-7 sm:p-8 cursor-pointer group" style="text-decoration: none;" title="View all invoices">
+    <div class="w-full mb-6">
+      <span class="text-black uppercase tracking-wider metric-title transition-colors" style="font-size: 16px !important; font-weight: 900 !important; letter-spacing: 0.5px;">Total Invoices</span>
+    </div>
+    <div class="flex items-baseline justify-between w-full">
+      <span class="text-on-surface" style="font-size: clamp(36px, 8vw, 56px) !important; font-weight: 950 !important; line-height: 1 !important; letter-spacing: -2px; font-family: 'Manrope', sans-serif;">{{ stats.total_invoices }}</span>
+      <span class="text-xs font-black text-black/40 group-hover:text-black uppercase tracking-wider transition-colors flex items-center gap-1">
+        View All <span class="material-symbols-outlined text-sm" translate="no">arrow_forward</span>
+      </span>
+    </div>
+  </a>
 
-<!-- Invoices Status Mini Grid -->
-<div class="metric-card bg-surface-bright bg-opacity-90 border p-6 rounded-2xl md:col-span-3 lg:col-span-3 flex flex-col justify-between gap-4 shadow-md animate-fade-in-up border-outline border-primary" style="animation-delay: 0.4s;">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-1.5 h-1.5 rounded-full bg-secondary"></div>
-<span class="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider font-bold">Paid</span>
-</div>
-<span class="font-headline-sm text-on-surface font-bold">{{ stats.paid_invoices }}</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
-<span class="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider font-bold">Unpaid</span>
-</div>
-<span class="font-headline-sm text-on-surface font-bold">{{ stats.unpaid_invoices }}</span>
-</div>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<div class="w-1.5 h-1.5 rounded-full bg-error"></div>
-<span class="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider text-error/80 font-bold">Overdue</span>
-</div>
-<span class="font-headline-sm text-error font-bold">{{ stats.overdue_invoices }}</span>
-</div>
+  <!-- Divider -->
+  <div class="hidden sm:block w-[2px] bg-black self-stretch"></div>
+  <div class="block sm:hidden h-[2px] bg-black w-full"></div>
+
+  <!-- Status Quick Filters Grid -->
+  <div class="w-full sm:w-[220px] lg:w-[240px] p-4 sm:p-5 flex flex-col justify-center gap-2.5 bg-slate-50/70">
+    <!-- Paid -->
+    <a href="{{ url_for('seller_invoices', status='paid') }}" class="status-chip-link flex items-center justify-between p-2.5 px-3 rounded-xl border-[1.5px] border-emerald-300/80 bg-emerald-50/80 hover:bg-emerald-100 hover:border-black cursor-pointer group transition-all" style="text-decoration: none;" title="Filter Paid Invoices">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm"></div>
+        <span class="text-emerald-950 font-bold text-xs uppercase tracking-wider">Paid</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="font-bold text-emerald-950 text-sm">{{ stats.paid_invoices }}</span>
+        <span class="material-symbols-outlined text-[15px] text-emerald-800/40 group-hover:text-emerald-900 group-hover:translate-x-0.5 transition-all" translate="no">arrow_forward</span>
+      </div>
+    </a>
+
+    <!-- Pending -->
+    <a href="{{ url_for('seller_invoices', status='pending') }}" class="status-chip-link flex items-center justify-between p-2.5 px-3 rounded-xl border-[1.5px] border-amber-300/80 bg-amber-50/80 hover:bg-amber-100 hover:border-black cursor-pointer group transition-all" style="text-decoration: none;" title="Filter Pending Invoices">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm"></div>
+        <span class="text-amber-950 font-bold text-xs uppercase tracking-wider">Pending</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="font-bold text-amber-950 text-sm">{{ stats.unpaid_invoices }}</span>
+        <span class="material-symbols-outlined text-[15px] text-amber-800/40 group-hover:text-amber-900 group-hover:translate-x-0.5 transition-all" translate="no">arrow_forward</span>
+      </div>
+    </a>
+
+    <!-- Overdue -->
+    <a href="{{ url_for('seller_invoices', status='overdue') }}" class="status-chip-link flex items-center justify-between p-2.5 px-3 rounded-xl border-[1.5px] border-rose-300/80 bg-rose-50/80 hover:bg-rose-100 hover:border-black cursor-pointer group transition-all" style="text-decoration: none;" title="Filter Overdue Invoices">
+      <div class="flex items-center gap-2">
+        <div class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-sm"></div>
+        <span class="text-rose-950 font-bold text-xs uppercase tracking-wider">Overdue</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="font-bold text-rose-950 text-sm">{{ stats.overdue_invoices }}</span>
+        <span class="material-symbols-outlined text-[15px] text-rose-800/40 group-hover:text-rose-900 group-hover:translate-x-0.5 transition-all" translate="no">arrow_forward</span>
+      </div>
+    </a>
+  </div>
 </div>
 
 <!-- Revenue Collected - Featured Card -->
@@ -469,7 +545,7 @@
 <div class="lg:col-span-8 lg:border-r-[2.5px] lg:border-black lg:pr-8 pb-8 lg:pb-0 flex flex-col">
 <div class="flex justify-between items-center mb-6">
 <h2 class="comic-section-title">Recent Activity</h2>
-<a href="{{ url_for('seller_invoices') }}" class="comic-sticker-badge px-4 py-2 text-xs font-bold text-black uppercase tracking-wider transition-all" style="text-decoration: none !important;">View All Activity</a>
+<a href="{{ url_for('seller_activities') }}" class="comic-sticker-badge px-4 py-2 text-xs font-bold text-black uppercase tracking-wider transition-all" style="text-decoration: none !important;">View All Activity</a>
 </div>
 <div class="activity-card bg-surface-bright bg-opacity-90 border rounded-2xl overflow-hidden shadow-sm border-outline border-primary flex-grow mb-6">
 <div class="divide-y divide-outline-variant">

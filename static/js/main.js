@@ -200,7 +200,11 @@ function initSPANavigation() {
 
     // Handle browser back/forward buttons
     window.addEventListener('popstate', () => {
-        navigateToPage(window.location.pathname + window.location.search, false);
+        const fullUrl = window.location.pathname + window.location.search;
+        if (window.recordBreadcrumb) {
+            window.recordBreadcrumb(fullUrl);
+        }
+        navigateToPage(fullUrl, false);
     });
 }
 
@@ -378,6 +382,9 @@ window.navigateToPage = async function(url, pushState = true) {
         // Update URL path in history
         if (pushState) {
             window.history.pushState(null, '', url);
+        }
+        if (window.recordBreadcrumb) {
+            window.recordBreadcrumb(url);
         }
         
         // Sync active styling state in header navs

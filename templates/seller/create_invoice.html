@@ -8,9 +8,19 @@ System{% endblock %} {% block back_button %}
   Back to Invoices
 </a>
 {% endblock %} {% block content %}
+<style>
+.product-detail-pill-link:hover {
+    background: #4648d4 !important;
+    color: #ffffff !important;
+    border-color: #4648d4 !important;
+}
+</style>
 <div class="dashboard">
-  <div class="section-header">
-    <h2 class="section-title">Create New Invoice</h2>
+  <div class="section-header" style="display: flex; align-items: center; gap: 10px;">
+    <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_invoices') }}')" class="back-arrow-btn" title="Back to Invoices">
+      <i class="fas fa-arrow-left"></i>
+    </a>
+    <h2 class="section-title" style="margin: 0;">Create New Invoice</h2>
   </div>
 
   <form method="POST" class="invoice-form">
@@ -211,17 +221,25 @@ System{% endblock %} {% block back_button %}
           <span id="subtotal">₹0.00</span>
         </div>
         <div class="summary-row">
-          <span>Tax:</span>
-          <input
-            type="number"
-            name="tax"
-            id="tax-input"
-            class="form-input tax-input"
-            min="0"
-            step="1"
-            value="10"
-            style="max-width: 120px"
-          />
+          <span>Tax Rate (%):</span>
+          <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+            <div style="position: relative; display: inline-flex; align-items: center;">
+              <input
+                type="number"
+                name="tax_rate"
+                id="tax-rate-input"
+                class="form-input tax-input"
+                min="0"
+                max="100"
+                step="0.5"
+                value="18"
+                style="max-width: 90px; padding-right: 22px; text-align: right; font-weight: 800;"
+              />
+              <span style="position: absolute; right: 8px; font-weight: 850; font-size: 13px; color: #475569; pointer-events: none;">%</span>
+            </div>
+            <span id="tax-amount-display" style="font-weight: 800; color: #1e293b; min-width: 70px; text-align: right;">₹0.00</span>
+            <input type="hidden" name="tax" id="tax-amount-input" value="0.00" />
+          </div>
         </div>
         <div class="summary-row total">
           <span>Total:</span>
@@ -261,8 +279,13 @@ System{% endblock %} {% block back_button %}
         itemDiv.className = 'invoice-item';
         itemDiv.innerHTML = `
             <div class="item-row">
-                <div class="form-group">
-                    <label class="form-label">Product</label>
+                <div class="form-group" style="flex: 2;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label" style="margin-bottom: 0;">Product</label>
+                        <a href="javascript:void(0)" id="product-detail-link-${itemCount}" target="_blank" class="product-detail-pill-link" style="display: none; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: #4648d4; text-decoration: none; background: #eef2ff; border: 1px solid #c7d2fe; padding: 2px 8px; border-radius: 6px; transition: all 0.15s ease;" title="Open product detail in a new tab">
+                            <i class="fas fa-external-link-alt" style="font-size: 10px;"></i> View Details
+                        </a>
+                    </div>
                     <select name="product_${itemCount}_id" class="form-input product-select" onchange="updateItemTotal(${itemCount})" required>
                         <option value="">Select product...</option>
                         ${availableProducts.map(p => `<option value="${p.id}">${p.name} - ₹${p.price} (Stock: ${p.stock})</option>`).join('')}
@@ -324,6 +347,16 @@ System{% endblock %} {% block back_button %}
         const quantityInput = document.querySelector(`input[name="quantity_${itemIndex}"]`);
         const discountInput = document.querySelector(`input[name="discount_${itemIndex}"]`);
         const totalDisplay = document.getElementById(`item-total-${itemIndex}`);
+        const detailLink = document.getElementById(`product-detail-link-${itemIndex}`);
+
+        if (detailLink && productSelect) {
+            if (productSelect.value) {
+                detailLink.href = `/seller/products/${encodeURIComponent(productSelect.value)}`;
+                detailLink.style.display = 'inline-flex';
+            } else {
+                detailLink.style.display = 'none';
+            }
+        }
 
         if (productSelect.value && quantityInput.value) {
             const product = availableProducts.find(p => p.id === productSelect.value);
@@ -350,15 +383,28 @@ System{% endblock %} {% block back_button %}
             subtotal += parseFloat(totalText) || 0;
         });
 
-        const tax = parseFloat(document.getElementById('tax-input').value) || 0;
-        const total = subtotal + tax;
+        const taxRateInput = document.getElementById('tax-rate-input');
+        const taxRate = parseFloat(taxRateInput ? taxRateInput.value : 0) || 0;
+        const taxAmount = (subtotal * taxRate) / 100;
+        const total = subtotal + taxAmount;
 
         document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+        const taxAmountDisplay = document.getElementById('tax-amount-display');
+        if (taxAmountDisplay) {
+            taxAmountDisplay.textContent = `₹${taxAmount.toFixed(2)}`;
+        }
+        const taxAmountInput = document.getElementById('tax-amount-input');
+        if (taxAmountInput) {
+            taxAmountInput.value = taxAmount.toFixed(2);
+        }
         document.getElementById('total').textContent = `₹${total.toFixed(2)}`;
     }
 
-    // Add event listener for tax input
-    document.getElementById('tax-input').addEventListener('input', updateTotals);
+    // Add event listener for tax rate input
+    const taxRateEl = document.getElementById('tax-rate-input');
+    if (taxRateEl) {
+        taxRateEl.addEventListener('input', updateTotals);
+    }
 
     function showNewCustomerForm() {
         document.getElementById('new-customer-form').style.display = 'block';

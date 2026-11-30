@@ -35,6 +35,34 @@
     transition: color 0.15s ease;
 }
 
+/* Customer Avatar Circle */
+.customer-cell-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.customer-avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid #000000;
+    box-shadow: 1.5px 1.5px 0px #000000;
+}
+
+.customer-info-box {
+    display: flex;
+    flex-direction: column;
+}
+
 .customer-clickable-row.is-selected td {
     background-color: rgba(70, 72, 212, 0.05) !important;
 }
@@ -173,6 +201,182 @@
     white-space: nowrap !important;
     color: #1e293b !important;
 }
+
+/* Filters & Universal Search Bar Styling */
+.comic-filter-toggle-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.comic-filter-toggle-btn:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 5px 5px 0px #000000 !important;
+    background-color: #fafafa !important;
+}
+.comic-filter-toggle-btn:active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0px #000000 !important;
+}
+
+.filter-bubble {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    background: #ffffff !important;
+    border: 2px solid #000000 !important;
+    border-radius: 9999px !important;
+    box-shadow: 2.5px 2.5px 0px #000000 !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #1e293b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    transition: all 0.18s ease !important;
+    line-height: 1 !important;
+}
+.filter-bubble:hover {
+    transform: translateY(-1.5px) !important;
+    box-shadow: 3.5px 3.5px 0px #000000 !important;
+}
+
+.bubble-remove {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    opacity: 0.65 !important;
+    transition: all 0.15s ease !important;
+}
+.bubble-remove:hover {
+    opacity: 1 !important;
+    color: #ef4444 !important;
+    transform: scale(1.25) !important;
+}
+
+.expandable-search-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.search-bar-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 2.5px solid #000000;
+    box-shadow: 3px 3px 0px #000000;
+    border-radius: 12px;
+    height: 44px;
+    box-sizing: border-box;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.search-bar-input-wrapper:hover {
+    box-shadow: 5px 5px 0px #000000;
+    transform: translate(-1px, -1px);
+}
+
+.search-bar-input-wrapper.is-collapsed {
+    width: 44px !important;
+    min-width: 44px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+.search-bar-input-wrapper.is-collapsed .header-search-btn {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.search-bar-input-wrapper.is-collapsed .header-search-btn i {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    transform: translateX(1px); /* optical center compensation */
+}
+
+.search-bar-input-wrapper.is-expanded {
+    width: 290px;
+    max-width: calc(100vw - 80px);
+    padding: 0 10px 0 14px;
+}
+
+.header-search-input {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    width: 100% !important;
+    margin: 0 4px !important;
+    padding: 0 !important;
+    height: auto !important;
+}
+
+.header-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #000000;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    transition: transform 0.15s ease;
+}
+
+.header-search-btn:hover {
+    transform: scale(1.15);
+}
+
+.header-search-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    color: #64748b;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+}
+
+.header-search-close-btn:hover {
+    color: #ef4444;
+    transform: scale(1.2);
+}
 </style>
 
 <div class="dashboard">
@@ -192,12 +396,119 @@
         </div>
     </div>
 
-    <div class="card" style="margin-bottom: 16px;">
-        <form method="get" class="form-inline" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-            <div class="form-group" style="display: flex; align-items: center; gap: 12px; margin-bottom: 0;">
-                <input type="text" id="q" name="q" aria-label="Customer Name" value="{{ q or '' }}" class="form-input" placeholder="Search by name" style="max-width: 260px;">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
-                <a href="{{ url_for('seller_customers') }}" class="btn btn-outline">Reset</a>
+    <!-- Filters & Universal Search Bar -->
+    <div class="filters-search-bar" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+        <!-- Filters Button -->
+        <button type="button" id="toggleCustomerFilterBtn" onclick="toggleCustomerFilterPanel()" class="comic-filter-toggle-btn" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; background: #ffffff; border: 2.5px solid #000000; border-radius: 12px; box-shadow: 3px 3px 0px #000000; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
+            <i class="fas fa-sliders-h" style="font-size: 13px;"></i>
+            <span id="customerFilterToggleText">Filters</span>
+            {% if (name_q or email_q or phone_q or address_q) %}
+            <span style="display: inline-flex; align-items: center; justify-content: center; width: 7px; height: 7px; background: #4648d4; border-radius: 50%;"></span>
+            {% endif %}
+            <i id="customerFilterToggleIcon" class="fas fa-chevron-down" style="font-size: 11px; transition: transform 0.25s ease; margin-left: 2px;"></i>
+        </button>
+
+        <!-- Quick Expandable Universal Search Button right next to Filters button -->
+        <div class="expandable-search-wrapper" id="customerSearchContainer">
+            <form method="get" action="{{ url_for('seller_customers') }}" id="customerSearchForm" style="margin: 0; display: inline-flex; align-items: center;">
+                {% if name_q %}<input type="hidden" name="name" value="{{ name_q }}">{% endif %}
+                {% if email_q %}<input type="hidden" name="email" value="{{ email_q }}">{% endif %}
+                {% if phone_q %}<input type="hidden" name="phone" value="{{ phone_q }}">{% endif %}
+                {% if address_q %}<input type="hidden" name="address" value="{{ address_q }}">{% endif %}
+
+                <div id="customerSearchBarWrapper" class="search-bar-input-wrapper {% if q %}is-expanded{% else %}is-collapsed{% endif %}">
+                    <button type="button" class="header-search-btn" id="customerSearchTriggerBtn" onclick="toggleCustomerSearch(event)" title="Search">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <input type="text" id="customerSearchInput" name="q" value="{{ q or '' }}" class="header-search-input" placeholder="Search name, email, phone, address..." autocomplete="off" style="{% if not q %}display: none;{% endif %}" onkeydown="handleCustomerSearchKeydown(event)">
+                    <button type="button" class="header-search-close-btn" id="customerSearchCloseBtn" onclick="clearCustomerSearch(event)" title="Clear search" style="{% if not q %}display: none;{% endif %}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Small Bubbles to the Right of the Search Bar -->
+        <div id="applied-customer-filter-bubbles" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            {% if q %}
+            <span class="filter-bubble" title="Active search query">
+                <i class="fas fa-search" style="font-size: 10px; opacity: 0.7;"></i>
+                <span>Search: "<strong>{{ q }}</strong>"</span>
+                <a href="{{ url_for('seller_customers', name=name_q, email=email_q, phone=phone_q, address=address_q) }}" class="bubble-remove" title="Remove search filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if name_q %}
+            <span class="filter-bubble" title="Name filter">
+                <span>Name: <strong>{{ name_q }}</strong></span>
+                <a href="{{ url_for('seller_customers', q=q, email=email_q, phone=phone_q, address=address_q) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if email_q %}
+            <span class="filter-bubble" title="Email filter">
+                <span>Email: <strong>{{ email_q }}</strong></span>
+                <a href="{{ url_for('seller_customers', q=q, name=name_q, phone=phone_q, address=address_q) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if phone_q %}
+            <span class="filter-bubble" title="Phone filter">
+                <span>Phone: <strong>{{ phone_q }}</strong></span>
+                <a href="{{ url_for('seller_customers', q=q, name=name_q, email=email_q, address=address_q) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if address_q %}
+            <span class="filter-bubble" title="Address filter">
+                <span>Address: <strong>{{ address_q }}</strong></span>
+                <a href="{{ url_for('seller_customers', q=q, name=name_q, email=email_q, phone=phone_q) }}" class="bubble-remove" title="Remove filter">&times;</a>
+            </span>
+            {% endif %}
+
+            {% if (q or name_q or email_q or phone_q or address_q) %}
+            <a href="{{ url_for('seller_customers') }}" class="clear-all-link" style="font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: #ef4444; text-decoration: underline; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 6px; transition: color 0.15s ease;" title="Clear all applied filters">Clear All</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Collapsible Filters Box (Minimized by default, contains specific name search & other filters) -->
+    <div id="customer-filter-panel-card" class="card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px; display: none;">
+        <form method="get" action="{{ url_for('seller_customers') }}" style="margin: 0;">
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                <!-- Specific Name Only Search Bar (Moved here inside the filters tab) -->
+                <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+                    <label class="form-label" for="filter_name" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Customer Name</label>
+                    <input type="text" id="filter_name" name="name" value="{{ name_q or '' }}" class="form-input" placeholder="Filter specifically by name" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <!-- Specific Email Filter -->
+                <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+                    <label class="form-label" for="filter_email" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Email Address</label>
+                    <input type="text" id="filter_email" name="email" value="{{ email_q or '' }}" class="form-input" placeholder="Filter by email" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <!-- Specific Phone Filter -->
+                <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+                    <label class="form-label" for="filter_phone" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Phone Number</label>
+                    <input type="text" id="filter_phone" name="phone" value="{{ phone_q or '' }}" class="form-input" placeholder="Filter by phone" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <!-- Specific Address / City Filter -->
+                <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+                    <label class="form-label" for="filter_address" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Address / City</label>
+                    <input type="text" id="filter_address" name="address" value="{{ address_q or '' }}" class="form-input" placeholder="Filter by address / city" style="width: 100%; box-sizing: border-box;">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 16px;">
+                <a href="{{ url_for('seller_customers') }}" class="btn btn-outline" style="height: 42px; display: inline-flex; align-items: center; justify-content: center; margin: 0;">Reset Filters</a>
+                <button type="submit" class="btn btn-primary" style="height: 42px; display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0 24px;">
+                    <i class="fas fa-filter" style="margin-right: 8px;"></i> Apply Filters
+                </button>
             </div>
         </form>
     </div>
@@ -238,64 +549,134 @@
 
     {% if customers %}
     <form id="bulkDeleteCustomersForm" method="post" action="{{ url_for('bulk_delete_customers') }}">
-        <div class="card">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Customer ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Address</th>
-                        <th class="actions-col">
-                            <div class="actions-col-inner">
-                                <label class="select-all-label" title="Select All Customers">
-                                    <input type="checkbox" id="selectAllCustomersCheckbox" class="customer-checkbox" />
-                                    <span class="select-all-text">Select All</span>
-                                </label>
+        <div class="card" style="padding: 16px;">
+            <!-- Desktop Table View -->
+            <div class="desktop-table-view">
+                <div class="overflow-x-auto" style="width: 100%; -webkit-overflow-scrolling: touch;">
+                <table class="table" style="min-width: 650px;">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th class="actions-col">
+                                <div class="actions-col-inner">
+                                    <label class="select-all-label" title="Select All Customers">
+                                        <input type="checkbox" id="selectAllCustomersCheckbox" class="customer-checkbox" />
+                                        <span class="select-all-text">Select All</span>
+                                    </label>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                        <tr class="customer-clickable-row" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view invoices for {{ customer.name }}">
+                            <td>
+                                <div class="customer-id">
+                                    <strong>{{ customer.id }}</strong>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="customer-cell-wrap">
+                                    <div class="customer-avatar-circle">
+                                        {{ customer.name[:2]|upper }}
+                                    </div>
+                                    <div class="customer-info-box">
+                                        <div class="customer-name">
+                                            <strong>{{ customer.name }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="customer-email">
+                                    <i class="fas fa-envelope"></i>
+                                    {{ customer.email }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="customer-phone">
+                                    <i class="fas fa-phone"></i>
+                                    {{ customer.phone }}
+                                </div>
+                            </td>
+                            <td class="address-cell">{{ customer.address }}</td>
+                            <td class="actions-col">
+                                <div class="actions-col-inner">
+                                    <input type="checkbox" name="customer_ids" value="{{ customer.id }}" class="customer-checkbox row-customer-checkbox cursor-pointer" title="Select customer {{ customer.name }}" />
+                                    <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="modify-action-btn" title="Modify Customer">
+                                        <i class="fas fa-edit modify-icon"></i>
+                                        <span class="modify-text">Modify</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+
+            <!-- Mobile Grid View: Vertically lists customers with no cut-off! -->
+            <div class="mobile-cards-grid">
+                {% for customer in customers %}
+                <div class="mobile-customer-card customer-clickable-row cursor-pointer" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view invoices for {{ customer.name }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; transition: all 0.2s ease;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="customer-avatar-circle" style="width: 38px; height: 38px; font-size: 13px;">
+                                {{ customer.name[:2]|upper }}
                             </div>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for customer in customers %}
-                    <tr class="customer-clickable-row" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view invoices for {{ customer.name }}">
-                        <td>
-                            <div class="customer-id">
-                                <strong>{{ customer.id }}</strong>
+                            <div>
+                                <h4 style="margin: 0; font-size: 15px; font-weight: 850; color: #0f172a;">{{ customer.name }}</h4>
+                                <div style="font-size: 11px; font-family: monospace; font-weight: 700; color: #64748b;">{{ customer.id }}</div>
                             </div>
-                        </td>
-                        <td>
-                            <div class="customer-name">
-                                <strong>{{ customer.name }}</strong>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="customer-email">
-                                <i class="fas fa-envelope"></i>
-                                {{ customer.email }}
-                            </div>
-                        </td>
-                        <td>
-                            <div class="customer-phone">
-                                <i class="fas fa-phone"></i>
-                                {{ customer.phone }}
-                            </div>
-                        </td>
-                        <td class="address-cell">{{ customer.address }}</td>
-                        <td class="actions-col">
-                            <div class="actions-col-inner">
-                                <input type="checkbox" name="customer_ids" value="{{ customer.id }}" class="customer-checkbox row-customer-checkbox cursor-pointer" title="Select customer {{ customer.name }}" />
-                                <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="modify-action-btn" title="Modify Customer">
-                                    <i class="fas fa-edit modify-icon"></i>
-                                    <span class="modify-text">Modify</span>
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                        </div>
+                        <input
+                            type="checkbox"
+                            name="customer_ids"
+                            value="{{ customer.id }}"
+                            class="customer-checkbox row-customer-checkbox cursor-pointer"
+                            title="Select customer {{ customer.name }}"
+                            style="width: 20px; height: 20px; flex-shrink: 0;"
+                            onclick="event.stopPropagation();"
+                        />
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #475569; margin: 8px 0; padding: 8px 0; border-top: 1.5px solid #f1f5f9; border-bottom: 1.5px solid #f1f5f9;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-envelope" style="width: 14px; color: #64748b;"></i>
+                            <span style="word-break: break-all;">{{ customer.email }}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-phone" style="width: 14px; color: #64748b;"></i>
+                            <span>{{ customer.phone }}</span>
+                        </div>
+                        {% if customer.address %}
+                        <div style="display: flex; align-items: flex-start; gap: 8px;">
+                            <i class="fas fa-map-marker-alt" style="width: 14px; color: #64748b; margin-top: 2px;"></i>
+                            <span>{{ customer.address }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 4px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #4648d4; text-transform: uppercase; letter-spacing: 0.5px;">View Invoices &rarr;</span>
+                        <a
+                            href="{{ url_for('edit_customer', customer_id=customer.id) }}"
+                            class="modify-action-btn"
+                            title="Modify Customer"
+                            onclick="event.stopPropagation();"
+                        >
+                            <i class="fas fa-edit modify-icon"></i>
+                            <span class="modify-text" style="display: inline-block;">Modify</span>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
     </form>
     {% else %}
@@ -322,6 +703,75 @@
         document.querySelector('input[name="email"]').value = '';
         document.querySelector('input[name="phone"]').value = '';
         document.querySelector('textarea[name="address"]').value = '';
+    }
+
+    function toggleCustomerFilterPanel() {
+        const panel = document.getElementById('customer-filter-panel-card');
+        const icon = document.getElementById('customerFilterToggleIcon');
+        const text = document.getElementById('customerFilterToggleText');
+        if (!panel) return;
+        const isHidden = (panel.style.display === 'none' || panel.style.display === '');
+        if (isHidden) {
+            panel.style.display = 'block';
+            if (icon) icon.style.transform = 'rotate(180deg)';
+            if (text) text.textContent = 'Hide Filters';
+        } else {
+            panel.style.display = 'none';
+            if (icon) icon.style.transform = 'rotate(0deg)';
+            if (text) text.textContent = 'Filters';
+        }
+    }
+
+    function toggleCustomerSearch(e) {
+        if (e) e.preventDefault();
+        const container = document.getElementById('customerSearchContainer');
+        if (!container) return;
+        const wrapper = container.querySelector('.search-bar-input-wrapper');
+        const input = container.querySelector('.header-search-input');
+        const closeBtn = container.querySelector('.header-search-close-btn');
+        const form = container.querySelector('form');
+
+        if (wrapper.classList.contains('is-collapsed')) {
+            wrapper.classList.remove('is-collapsed');
+            wrapper.classList.add('is-expanded');
+            input.style.display = 'block';
+            closeBtn.style.display = 'flex';
+            setTimeout(() => input.focus(), 120);
+        } else {
+            if (input && input.value.trim().length > 0) {
+                if (form) form.submit();
+            } else {
+                clearCustomerSearch(e);
+            }
+        }
+    }
+
+    function clearCustomerSearch(e) {
+        if (e) e.preventDefault();
+        const container = document.getElementById('customerSearchContainer');
+        if (!container) return;
+        const wrapper = container.querySelector('.search-bar-input-wrapper');
+        const input = container.querySelector('.header-search-input');
+        const closeBtn = container.querySelector('.header-search-close-btn');
+        
+        const hadQuery = "{{ q or '' }}".length > 0;
+        if (input) input.value = '';
+
+        if (hadQuery) {
+            window.location.href = "{{ url_for('seller_customers', name=name_q, email=email_q, phone=phone_q, address=address_q) }}";
+            return;
+        }
+
+        wrapper.classList.remove('is-expanded');
+        wrapper.classList.add('is-collapsed');
+        if (input) input.style.display = 'none';
+        if (closeBtn) closeBtn.style.display = 'none';
+    }
+
+    function handleCustomerSearchKeydown(e) {
+        if (e.key === 'Escape') {
+            clearCustomerSearch(e);
+        }
     }
 
     // Row click navigation to view customer invoices
@@ -387,6 +837,10 @@
     // Expose functions globally for inline HTML event handlers
     window.showAddCustomerForm = showAddCustomerForm;
     window.hideAddCustomerForm = hideAddCustomerForm;
+    window.toggleCustomerFilterPanel = toggleCustomerFilterPanel;
+    window.toggleCustomerSearch = toggleCustomerSearch;
+    window.clearCustomerSearch = clearCustomerSearch;
+    window.handleCustomerSearchKeydown = handleCustomerSearchKeydown;
 })();
 </script>
 {% endblock %}

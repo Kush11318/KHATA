@@ -7,9 +7,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Khata{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=14.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
     {% if session.user_role == 'seller' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_assistant.css') }}?v=12.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ai_assistant.css') }}?v=16.0">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <style>
@@ -284,73 +284,44 @@
         .premium-profile-trigger {
             display: flex !important;
             align-items: center !important;
-            background-color: rgba(247, 249, 251, 0.5) !important;
-            border: 2.5px solid #000000 !important;
-            border-radius: 9999px !important;
-            padding: 0 16px !important;
-            gap: 12px !important;
+            justify-content: center !important;
+            background-color: transparent !important;
+            border: none !important;
+            border-radius: 50% !important;
+            padding: 0 !important;
+            margin: 0 !important;
             cursor: pointer !important;
             height: 38px !important;
-            overflow: hidden !important;
-            box-shadow: 2px 2px 0px #000000 !important;
-            transition: all 0.25s ease !important;
+            width: 38px !important;
+            min-width: 38px !important;
+            box-shadow: none !important;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
         }
 
         .premium-profile-trigger:hover {
-            background-color: #eceef0 !important;
+            transform: translate(-1px, -1px) !important;
         }
 
-        .premium-profile-trigger .material-symbols-outlined {
-            transition: transform 0.25s ease !important;
+        .premium-profile-trigger:active {
+            transform: translate(1px, 1px) !important;
         }
 
-        .premium-profile-img {
-            width: 32px !important;
-            height: 32px !important;
-            border-radius: 50% !important;
-            object-fit: cover !important;
+        .premium-profile-trigger .account-avatar-circle {
+            width: 38px !important;
+            height: 38px !important;
+            margin: 0 !important;
+            font-size: 13px !important;
+            border: 2.5px solid #000000 !important;
+            box-shadow: 2px 2px 0px #000000 !important;
         }
 
-        .premium-profile-text-container {
-            display: inline-grid !important;
-            place-items: center !important;
-            position: relative !important;
-            overflow: hidden !important;
-            height: 20px !important;
-            width: 140px !important;
+        .premium-profile-trigger:hover .account-avatar-circle {
+            background-color: #1e293b !important;
+            box-shadow: 3px 3px 0px #000000 !important;
         }
 
-        .premium-profile-email,
-        .premium-profile-menu-text {
-            font-family: 'Manrope', sans-serif !important;
-            font-size: 12px !important;
-            font-weight: 800 !important;
-            color: #191c1e !important;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-            display: block !important;
-            line-height: 20px !important;
-            text-align: left !important;
-            width: 100% !important;
-        }
-
-        .premium-profile-email {
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-        }
-
-        .premium-profile-menu-text {
-            position: absolute !important;
-            transform: translateY(180%) !important;
-            white-space: nowrap !important;
-        }
-
-        .premium-profile-trigger:hover .premium-profile-email {
-            transform: translateY(-180%) !important;
-        }
-
-        .premium-profile-trigger:hover .premium-profile-menu-text {
-            transform: translateY(0) !important;
+        .premium-profile-trigger:active .account-avatar-circle {
+            box-shadow: 1px 1px 0px #000000 !important;
         }
 
         .premium-dropdown-menu {
@@ -502,6 +473,37 @@
             color: #ffffff !important;
         }
 
+        .lang-code-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 11px !important;
+            font-weight: 900 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            min-width: 26px !important;
+            height: 20px !important;
+            padding: 0 5px !important;
+            background-color: #f1f5f9 !important;
+            border: 1.5px solid #000000 !important;
+            border-radius: 5px !important;
+            color: #0f172a !important;
+            box-shadow: 1px 1px 0px #000000 !important;
+            flex-shrink: 0 !important;
+            line-height: 1 !important;
+        }
+
+        .custom-lang-trigger .lang-code-badge {
+            background-color: #ffffff !important;
+        }
+
+        .custom-lang-item.active .lang-code-badge {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+
         .btn-slide {
             position: relative !important;
             overflow: hidden !important;
@@ -537,16 +539,44 @@
         .mx-auto {
             margin-left: auto !important;
             margin-right: auto !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
         }
         .px-margin-page {
             padding-left: 2rem !important;
             padding-right: 2rem !important;
+            box-sizing: border-box !important;
+        }
+        @media (max-width: 768px) {
+            .px-margin-page {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+        }
+        @media (max-width: 480px) {
+            .px-margin-page {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+            }
         }
         .pb-24 {
             padding-bottom: 6rem !important;
         }
         .mt-2 {
             margin-top: 0.5rem !important;
+        }
+
+        /* Prevent rogue horizontal overflow across all screens */
+        html, body {
+            overflow-x: hidden !important;
+            max-width: 100vw !important;
+        }
+
+        /* Universal Responsive Table Helpers */
+        .overflow-x-auto {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            max-width: 100% !important;
         }
 
         /* Global Neo-Brutalist / Comic Styles for Seller Pages */
@@ -803,12 +833,15 @@
             .premium-nav-separator {
                 margin: 0 clamp(4px, 0.6vw, 10px) !important;
             }
-            .premium-btn-primary, .premium-btn-secondary, .custom-lang-trigger, .premium-profile-trigger {
+            .premium-btn-primary, .premium-btn-secondary, .custom-lang-trigger {
                 padding: 0 clamp(6px, 0.8vw, 16px) !important;
                 font-size: clamp(10.5px, 0.85vw, 12px) !important;
             }
-            .premium-profile-text-container {
-                width: clamp(80px, 8vw, 140px) !important;
+            .premium-profile-trigger {
+                padding: 0 !important;
+                width: 38px !important;
+                height: 38px !important;
+                min-width: 38px !important;
             }
             .premium-nav-link {
                 font-size: clamp(11.5px, 1vw, 14px) !important;
@@ -818,33 +851,313 @@
             }
         }
 
-        @media (max-width: 1150px) {
+        /* Neo-Brutalist Hamburger Menu & Drawer Styles */
+        .premium-hamburger-btn {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background-color: #ffffff;
+            border: 2.5px solid #000000;
+            box-shadow: 2px 2px 0px #000000;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+        .premium-hamburger-btn:hover {
+            background-color: #f1f5f9;
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px #000000;
+        }
+        .premium-hamburger-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #000000;
+        }
+        .hamburger-bar {
+            width: 18px;
+            height: 2.5px;
+            background-color: #000000;
+            border-radius: 2px;
+            transition: all 0.25s ease;
+        }
+
+        /* Mobile Drawer Overlay */
+        .premium-mobile-drawer {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            width: 300px !important;
+            max-width: 85vw !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            background-color: #ffffff !important;
+            border-right: 3px solid #000000 !important;
+            box-shadow: 8px 0px 24px rgba(0, 0, 0, 0.15) !important;
+            z-index: 99999 !important;
+            transform: translateX(-105%) !important;
+            transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            visibility: hidden !important;
+        }
+        .premium-mobile-drawer.open {
+            transform: translateX(0) !important;
+            visibility: visible !important;
+        }
+        .premium-mobile-backdrop {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            background-color: rgba(0, 0, 0, 0.45) !important;
+            z-index: 99998 !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.25s ease !important;
+            backdrop-filter: blur(2px) !important;
+            -webkit-backdrop-filter: blur(2px) !important;
+        }
+        .premium-mobile-backdrop.open {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        .mobile-drawer-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 18px 20px !important;
+            border-bottom: 2.5px solid #000000 !important;
+            background: #f8fafc !important;
+        }
+        .mobile-drawer-title {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }
+        .mobile-drawer-tag {
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            background: #e2e8f0 !important;
+            padding: 2px 7px !important;
+            border: 1.5px solid #000000 !important;
+            border-radius: 5px !important;
+            box-shadow: 1px 1px 0px #000000 !important;
+        }
+        .mobile-drawer-close {
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 50% !important;
+            background: #ffffff !important;
+            border: 2px solid #000000 !important;
+            box-shadow: 1.5px 1.5px 0px #000000 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            font-size: 14px !important;
+            color: #000000 !important;
+            transition: all 0.15s ease !important;
+        }
+        .mobile-drawer-close:hover {
+            background: #fee2e2 !important;
+            transform: translate(-1px, -1px) !important;
+            box-shadow: 2.5px 2.5px 0px #000000 !important;
+        }
+        .mobile-nav-list {
+            padding: 16px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            overflow-y: auto !important;
+            flex: 1 !important;
+        }
+        .mobile-nav-item {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            padding: 12px 14px !important;
+            border-radius: 10px !important;
+            text-decoration: none !important;
+            color: #0f172a !important;
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 800 !important;
+            border: 2px solid transparent !important;
+            transition: all 0.18s ease !important;
+        }
+        .mobile-nav-item:hover {
+            background: #f1f5f9 !important;
+            border-color: #000000 !important;
+            box-shadow: 2px 2px 0px #000000 !important;
+            transform: translate(-1px, -1px) !important;
+        }
+        .mobile-nav-item.active {
+            background: #4648d4 !important;
+            color: #ffffff !important;
+            border-color: #000000 !important;
+            box-shadow: 2px 2px 0px #000000 !important;
+        }
+        .mobile-nav-item.active .mobile-nav-icon,
+        .mobile-nav-item.active .arrow-icon {
+            color: #ffffff !important;
+        }
+        .mobile-nav-icon {
+            width: 20px !important;
+            text-align: center !important;
+            font-size: 16px !important;
+            color: #64748b !important;
+            flex-shrink: 0 !important;
+        }
+        .mobile-nav-text {
+            flex: 1 !important;
+        }
+        .arrow-icon {
+            font-size: 16px !important;
+            color: #94a3b8 !important;
+            transition: transform 0.2s ease !important;
+        }
+        .mobile-nav-item:hover .arrow-icon {
+            transform: translateX(3px) !important;
+            color: #000000 !important;
+        }
+        .mobile-nav-item.create-invoice-item {
+            margin-top: 8px !important;
+            border: 2px solid #000000 !important;
+            background: #ecfdf5 !important;
+            color: #065f46 !important;
+            box-shadow: 2px 2px 0px #000000 !important;
+        }
+        .mobile-nav-item.create-invoice-item:hover {
+            background: #d1fae5 !important;
+            transform: translate(-1px, -1px) !important;
+            box-shadow: 3px 3px 0px #000000 !important;
+        }
+        .mobile-nav-item.create-invoice-item .mobile-nav-icon {
+            color: #10b981 !important;
+        }
+
+        /* Create Invoice Header Button: Full Pill on Desktop vs Round Plus Icon on Mobile */
+        .create-invoice-header-btn {
+            text-decoration: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .desktop-invoice-btn-inner {
+            display: inline-flex !important;
+        }
+        .mobile-invoice-icon-btn {
+            display: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #4648d4;
+            color: #ffffff;
+            border: 2.5px solid #000000;
+            box-shadow: 2px 2px 0px #000000;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .mobile-invoice-icon-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px #000000;
+            background-color: #3b3dbf;
+        }
+
+        /* Responsive Viewport Switch: Desktop Navbar vs Hamburger */
+        @media (max-width: 1024px) {
+            .premium-hamburger-btn {
+                display: flex !important;
+            }
+            .premium-nav-separator {
+                display: none !important;
+            }
+            .premium-nav {
+                display: none !important;
+            }
+            .desktop-invoice-btn-inner {
+                display: none !important;
+            }
+            .mobile-invoice-icon-btn {
+                display: inline-flex !important;
+            }
             .premium-header-container {
-                flex-wrap: wrap !important;
-                gap: 16px !important;
-            }
-            .premium-header-left {
-                width: 100% !important;
-                justify-content: space-between !important;
-            }
-            .premium-header-right {
-                width: 100% !important;
-                justify-content: flex-end !important;
-                border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
-                padding-top: 12px !important;
-            }
-            .premium-btn-primary, .premium-btn-secondary, .custom-lang-trigger, .premium-profile-trigger {
-                padding: 0 16px !important;
-                font-size: 12px !important;
-            }
-            .premium-profile-text-container {
-                width: 140px !important;
+                gap: 10px !important;
             }
         }
-        
+
+        /* Dynamic Real-time AI Panel Space Adaptation Classes (When panel is widened) */
+        .ai-space-tablet .premium-hamburger-btn,
+        .ai-space-mobile .premium-hamburger-btn {
+            display: flex !important;
+        }
+        .ai-space-tablet .premium-nav,
+        .ai-space-mobile .premium-nav,
+        .ai-space-tablet .premium-nav-separator,
+        .ai-space-mobile .premium-nav-separator {
+            display: none !important;
+        }
+        .ai-space-tablet .desktop-invoice-btn-inner,
+        .ai-space-mobile .desktop-invoice-btn-inner {
+            display: none !important;
+        }
+        .ai-space-tablet .mobile-invoice-icon-btn,
+        .ai-space-mobile .mobile-invoice-icon-btn {
+            display: inline-flex !important;
+        }
+        .ai-space-tablet .desktop-table-view,
+        .ai-space-mobile .desktop-table-view {
+            display: none !important;
+        }
+        .ai-space-tablet .mobile-cards-grid,
+        .ai-space-mobile .mobile-cards-grid {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 14px !important;
+        }
+        .ai-space-tablet .detail-page-header,
+        .ai-space-mobile .detail-page-header {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 16px !important;
+        }
+        .ai-space-tablet .invoice-seller-row,
+        .ai-space-mobile .invoice-seller-row {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 16px !important;
+        }
+        .ai-space-tablet .grid.grid-cols-1.md\:grid-cols-6.lg\:grid-cols-12,
+        .ai-space-mobile .grid.grid-cols-1.md\:grid-cols-6.lg\:grid-cols-12 {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 16px !important;
+        }
+        .ai-space-tablet .grid.grid-cols-1.md\:grid-cols-6.lg\:grid-cols-12 > .metric-card,
+        .ai-space-mobile .grid.grid-cols-1.md\:grid-cols-6.lg\:grid-cols-12 > .metric-card {
+            flex: 1 1 240px !important;
+            min-width: 220px !important;
+            max-width: 100% !important;
+        }
+
+        /* Mobile specific header compactness */
         @media (max-width: 767px) {
             .premium-header {
-                padding: 12px !important;
+                padding: 10px 14px !important;
                 width: 100% !important;
                 border-radius: 0px !important;
                 border-left: none !important;
@@ -853,24 +1166,91 @@
                 position: relative !important;
                 top: 0 !important;
             }
-            .premium-header-left {
-                flex-direction: column !important;
-                align-items: flex-start !important;
-                gap: 12px !important;
-                width: 100% !important;
+            .premium-header-container {
+                flex-wrap: nowrap !important; /* Keep single row on mobile */
+                justify-content: space-between !important;
+                gap: 8px !important;
             }
-            .premium-nav {
-                flex-wrap: wrap !important;
-                gap: 8px 12px !important;
-                width: 100% !important;
+            .premium-header-left {
+                display: flex !important;
+                align-items: center !important;
+                gap: 10px !important;
+                flex: 0 0 auto !important;
             }
             .premium-header-right {
-                flex-wrap: wrap !important;
-                justify-content: flex-start !important;
-                width: 100% !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                flex: 0 0 auto !important;
+            }
+            .custom-lang-trigger {
+                padding: 0 8px !important;
+                height: 36px !important;
+                font-size: 11px !important;
+            }
+            .custom-lang-name {
+                display: none !important; /* On small mobile show only the EN/HI flag badge */
+            }
+            .premium-profile-trigger {
+                width: 36px !important;
+                height: 36px !important;
+                min-width: 36px !important;
+            }
+                height: 36px !important;
+                min-width: 36px !important;
+            }
+            .premium-profile-trigger .account-avatar-circle {
+                width: 36px !important;
+                height: 36px !important;
+                font-size: 12px !important;
+            }
+        }
+
+        /* Universal Responsive Table vs Vertical Mobile Card Grid Helper Classes */
+        .desktop-table-view {
+            display: block;
+        }
+        .mobile-cards-grid {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .desktop-table-view {
+                display: none !important;
+            }
+            .mobile-cards-grid {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+        }
+
+        /* When AI side panel is open and width is tight, automatically switch to vertical card grid */
+        @media (max-width: 1080px) {
+            body.ai-panel-open .desktop-table-view {
+                display: none !important;
+            }
+            body.ai-panel-open .mobile-cards-grid {
+                display: grid !important;
+                grid-template-columns: 1fr !important;
+                gap: 14px !important;
+            }
+        }
+            .premium-profile-trigger .account-avatar-circle {
+                width: 36px !important;
+                height: 36px !important;
             }
             .premium-nav-separator {
                 display: none !important;
+            }
+            .card, 
+            .invoice-summary, 
+            .stat-card,
+            .customer-card,
+            .analytics-card,
+            .product-card {
+                padding: 16px !important;
+                border-radius: 12px !important;
             }
         }
 
@@ -932,6 +1312,53 @@
     {% endif %}
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .back-arrow-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 38px !important;
+            height: 38px !important;
+            border: 2.5px solid #000000 !important;
+            border-radius: 12px !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            box-shadow: 2.5px 2.5px 0px #000000 !important;
+            cursor: pointer !important;
+            text-decoration: none !important;
+            transition: all 0.15s ease !important;
+            font-size: 14px !important;
+            flex-shrink: 0 !important;
+            margin-right: 8px !important;
+        }
+        .back-arrow-btn:hover {
+            transform: translate(-1.5px, -1.5px) !important;
+            box-shadow: 4px 4px 0px #000000 !important;
+            background: #f8fafc !important;
+            color: #4648d4 !important;
+        }
+        .back-arrow-btn:active {
+            transform: translate(1px, 1px) !important;
+            box-shadow: 1px 1px 0px #000000 !important;
+        }
+        .account-avatar-circle {
+            width: 30px !important;
+            height: 30px !important;
+            border-radius: 50% !important;
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            font-size: 11px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-shrink: 0 !important;
+            border: 2px solid #000000 !important;
+            box-shadow: 1.5px 1.5px 0px #000000 !important;
+            margin-right: 6px !important;
+            letter-spacing: 0.5px !important;
+        }
+    </style>
 </head>
 
 <body>
@@ -994,11 +1421,16 @@
             <header class="premium-header">
                 <div class="premium-header-container">
                     <div class="premium-header-left">
+                        <button class="premium-hamburger-btn" id="premiumHamburgerBtn" aria-label="Toggle navigation" title="Menu">
+                            <span class="hamburger-bar"></span>
+                            <span class="hamburger-bar"></span>
+                            <span class="hamburger-bar"></span>
+                        </button>
                         <a href="{{ url_for('seller_dashboard') }}" class="premium-brand">
                             <span class="premium-brand-text">KHATA</span>
                         </a>
                         <div class="premium-nav-separator"></div>
-                        <nav class="premium-nav">
+                        <nav class="premium-nav" id="premiumNavDesktop">
                             <a class="premium-nav-link {% if request.endpoint == 'seller_dashboard' %}active-link{% endif %}" href="{{ url_for('seller_dashboard') }}">
                                 <span>Dashboard</span>
                                 <span>Dashboard</span>
@@ -1026,53 +1458,60 @@
                         </nav>
                     </div>
                     <div class="premium-header-right">
-                        <a href="{{ url_for('create_invoice') }}" class="btn-slide premium-btn-primary">
-                            <span>Create Invoice</span>
-                            <span>Create Invoice</span>
+                        <a href="{{ url_for('create_invoice') }}" class="create-invoice-header-btn" title="Create Invoice">
+                            <span class="desktop-invoice-btn-inner btn-slide premium-btn-primary">
+                                <span>Create Invoice</span>
+                                <span>Create Invoice</span>
+                            </span>
+                            <span class="mobile-invoice-icon-btn" title="Create Invoice">
+                                <i class="fas fa-plus"></i>
+                            </span>
                         </a>
                         <!-- Custom Language Dropdown (Neo-Brutalist Theme) -->
                         <div class="custom-lang-dropdown">
-                            <button class="custom-lang-trigger" id="custom-lang-trigger">
-                                <span class="custom-lang-flag" id="current-lang-flag">🇬🇧</span>
-                                <span class="custom-lang-name" id="current-lang-name">English</span>
+                            <button class="custom-lang-trigger" id="custom-lang-trigger" title="Language">
+                                <span class="lang-code-badge" id="current-lang-flag">EN</span>
+                                <span class="custom-lang-name" id="current-lang-name">Language</span>
                                 <span class="material-symbols-outlined notranslate text-[16px] text-on-surface-variant" translate="no">expand_more</span>
                             </button>
                             <div class="custom-lang-menu" id="custom-lang-menu">
                                 <div class="custom-lang-item" data-value="en">
-                                    <span class="lang-flag">🇬🇧</span>
+                                    <span class="lang-code-badge">EN</span>
                                     <span class="lang-name">English</span>
                                 </div>
                                 <div class="custom-lang-item" data-value="hi">
-                                    <span class="lang-flag">🇮🇳</span>
+                                    <span class="lang-code-badge">HI</span>
                                     <span class="lang-name">हिन्दी</span>
                                 </div>
                                 <div class="custom-lang-item" data-value="fr">
-                                    <span class="lang-flag">🇫🇷</span>
+                                    <span class="lang-code-badge">FR</span>
                                     <span class="lang-name">Français</span>
                                 </div>
                                 <div class="custom-lang-item" data-value="es">
-                                    <span class="lang-flag">🇪🇸</span>
+                                    <span class="lang-code-badge">ES</span>
                                     <span class="lang-name">Español</span>
                                 </div>
                                 <div class="custom-lang-item" data-value="de">
-                                    <span class="lang-flag">🇩🇪</span>
+                                    <span class="lang-code-badge">DE</span>
                                     <span class="lang-name">Deutsch</span>
                                 </div>
                                 <div class="custom-lang-item" data-value="ja">
-                                    <span class="lang-flag">🇯🇵</span>
+                                    <span class="lang-code-badge">JA</span>
                                     <span class="lang-name">日本語</span>
                                 </div>
                             </div>
                         </div>
                         <div class="premium-profile-dropdown">
-                            <button class="premium-profile-trigger" id="premiumProfileTrigger">
-                                <div class="premium-profile-text-container">
-                                    <span class="premium-profile-email">{{ session.user_email or session.user_name }}</span>
-                                    <span class="premium-profile-menu-text">Account Menu</span>
+                            <button class="premium-profile-trigger" id="premiumProfileTrigger" title="{{ session.user_name or session.user_email }}">
+                                <div class="account-avatar-circle">
+                                    {{ (session.user_name or session.user_email or 'AC')[:2]|upper }}
                                 </div>
-                                <span class="material-symbols-outlined notranslate text-[16px] text-on-surface-variant transition-transform" translate="no">expand_more</span>
                             </button>
                             <div class="premium-dropdown-menu" id="premiumProfileDropdown">
+                                <div class="premium-dropdown-user-header" style="padding: 10px 16px; border-bottom: 2px solid #000000; margin-bottom: 4px; background: #f8fafc; border-top-left-radius: 9px; border-top-right-radius: 9px;">
+                                    <div style="font-size: 13px; font-weight: 850; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ session.user_name or session.user_email }}</div>
+                                    <div style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">{{ session.user_role }}</div>
+                                </div>
                                 {% if session.user_role == 'seller' %}
                                 <a href="{{ url_for('seller_settings') }}" class="premium-dropdown-item">
                                     <span class="material-symbols-outlined notranslate text-[18px]" translate="no">settings</span>
@@ -1088,6 +1527,57 @@
                     </div>
                 </div>
             </header>
+
+            <!-- Responsive Neo-Brutalist Mobile Navigation Drawer (Attached to Root Viewport) -->
+            <div class="premium-mobile-drawer" id="premiumMobileDrawer">
+                <div class="mobile-drawer-header">
+                    <div class="mobile-drawer-title">
+                        <span class="premium-brand-text" style="font-size: 20px;">KHATA</span>
+                        <span class="mobile-drawer-tag">Navigation</span>
+                    </div>
+                    <button class="mobile-drawer-close" id="mobileDrawerCloseBtn" aria-label="Close navigation">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <nav class="mobile-nav-list">
+                    <a class="mobile-nav-item {% if request.endpoint == 'seller_dashboard' %}active{% endif %}" href="{{ url_for('seller_dashboard') }}">
+                        <i class="fas fa-chart-pie mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Dashboard</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item {% if request.endpoint in ['seller_products', 'add_product', 'edit_product'] %}active{% endif %}" href="{{ url_for('seller_products') }}">
+                        <i class="fas fa-boxes mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Products</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item {% if request.endpoint in ['seller_invoices', 'create_invoice', 'edit_invoice'] %}active{% endif %}" href="{{ url_for('seller_invoices') }}">
+                        <i class="fas fa-file-invoice-dollar mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Invoices & Bills</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item {% if request.endpoint in ['seller_customers', 'view_customer_invoices'] %}active{% endif %}" href="{{ url_for('seller_customers') }}">
+                        <i class="fas fa-users mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Customers</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item {% if request.endpoint == 'customer_analytics' %}active{% endif %}" href="{{ url_for('customer_analytics') }}">
+                        <i class="fas fa-chart-line mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Analytics</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item {% if request.endpoint == 'seller_academy' %}active{% endif %}" href="{{ url_for('seller_academy') }}">
+                        <i class="fas fa-graduation-cap mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Academy</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                    <a class="mobile-nav-item create-invoice-item" href="{{ url_for('create_invoice') }}">
+                        <i class="fas fa-plus-circle mobile-nav-icon"></i>
+                        <span class="mobile-nav-text">Create Invoice</span>
+                        <span class="material-symbols-outlined notranslate text-[18px] arrow-icon" translate="no">arrow_forward</span>
+                    </a>
+                </nav>
+            </div>
+            <div class="premium-mobile-backdrop" id="premiumMobileBackdrop"></div>
             <main class="max-w-container-max mx-auto px-margin-page pb-24 mt-2">
         {% else %}
             <!-- Legacy Header (Admin/Customer) -->
@@ -1140,9 +1630,10 @@
                             {% endif %}
                         </nav>
                         <div class="user-menu" id="userMenu">
-                            <button type="button" class="btn btn-outline btn-sm user-toggle" id="userToggle">
-                                <span>{{ session.user_email or session.user_name }}</span>
-                                <span>Account Menu</span>
+                            <button type="button" class="btn btn-outline btn-sm user-toggle" id="userToggle" style="display: flex; align-items: center; justify-content: center; width: 38px !important; height: 38px !important; min-width: 38px !important; padding: 0 !important; border-radius: 50% !important;" title="{{ session.user_email or session.user_name }}">
+                                <div class="account-avatar-circle" style="width: 100% !important; height: 100% !important; margin: 0 !important; font-size: 12px !important; box-shadow: none !important; border: none !important;">
+                                    {{ (session.user_name or session.user_email or 'AC')[:2]|upper }}
+                                </div>
                             </button>
                             <div class="user-dropdown" id="userDropdown">
                                 <a href="{{ url_for('logout') }}" class="dropdown-item">
@@ -1201,7 +1692,7 @@
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}?v=15.0"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=16.0"></script>
     {% if session.user_role == 'seller' %}
     <!-- Google Translate Element & Sync Script -->
     <div id="google_translate_element" style="display:none !important"></div>
@@ -1317,13 +1808,13 @@
                 document.querySelectorAll('.custom-lang-item').forEach(el => el.classList.remove('active'));
                 activeItem.classList.add('active');
                 
-                const flag = activeItem.querySelector('.lang-flag').textContent.trim();
-                const name = activeItem.querySelector('.lang-name').textContent.trim();
+                const langBadge = activeItem.querySelector('.lang-code-badge, .lang-flag');
+                const langCode = langBadge ? langBadge.textContent.trim() : globalVal.toUpperCase();
                 
                 const currentFlagEl = document.getElementById('current-lang-flag');
                 const currentNameEl = document.getElementById('current-lang-name');
-                if (currentFlagEl) currentFlagEl.textContent = flag;
-                if (currentNameEl) currentNameEl.textContent = name;
+                if (currentFlagEl) currentFlagEl.textContent = langCode;
+                if (currentNameEl) currentNameEl.textContent = 'Language';
             }
 
             // Bind click handlers to dropdown trigger and menu items
@@ -1366,7 +1857,57 @@
             }
         });
     </script>
-    <script src="{{ url_for('static', filename='js/ai_assistant.js') }}?v=12.0"></script>
+
+    <!-- Mobile Navigation Drawer Controller -->
+    <script>
+    (function() {
+        function initMobileDrawer() {
+            const hamburgerBtn = document.getElementById('premiumHamburgerBtn');
+            const drawer = document.getElementById('premiumMobileDrawer');
+            const backdrop = document.getElementById('premiumMobileBackdrop');
+            const closeBtn = document.getElementById('mobileDrawerCloseBtn');
+
+            if (!hamburgerBtn || !drawer) return;
+
+            function openDrawer() {
+                drawer.classList.add('open');
+                if (backdrop) backdrop.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeDrawer() {
+                drawer.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+
+            hamburgerBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (drawer.classList.contains('open')) {
+                    closeDrawer();
+                } else {
+                    openDrawer();
+                }
+            });
+
+            if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+            if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && drawer.classList.contains('open')) {
+                    closeDrawer();
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMobileDrawer);
+        } else {
+            initMobileDrawer();
+        }
+    })();
+    </script>
+    <script src="{{ url_for('static', filename='js/ai_assistant.js') }}?v=15.0"></script>
     {% endif %}
 
     <!-- Interactive Document Viewer Modal -->
@@ -2101,6 +2642,136 @@
             }
 
             window.dismissFlashMessages = initFlashDismissal;
+        })();
+
+        // True Breadcrumb Navigation Stack System
+        (function() {
+            function getBreadcrumbTrail() {
+                try {
+                    return JSON.parse(sessionStorage.getItem('navBreadcrumbTrail') || '[]');
+                } catch(e) {
+                    return [];
+                }
+            }
+
+            function saveBreadcrumbTrail(trail) {
+                try {
+                    sessionStorage.setItem('navBreadcrumbTrail', JSON.stringify(trail));
+                } catch(e) {}
+            }
+
+            function isSafeTrailUrl(urlStr) {
+                if (!urlStr || typeof urlStr !== 'string') return false;
+                if (urlStr.includes('/login') || urlStr.includes('/logout')) return false;
+                return true;
+            }
+
+            function getNormalizedPath(urlStr) {
+                try {
+                    var parsed = new URL(urlStr, window.location.origin);
+                    return parsed.pathname;
+                } catch(e) {
+                    return urlStr ? urlStr.split('?')[0] : '';
+                }
+            }
+
+            function getPathAndQuery(urlStr) {
+                try {
+                    var parsed = new URL(urlStr, window.location.origin);
+                    return parsed.pathname + parsed.search;
+                } catch(e) {
+                    return urlStr || '';
+                }
+            }
+
+            window.recordBreadcrumb = function(urlStr) {
+                var currentFull = getPathAndQuery(urlStr || window.location.href);
+                var currentPath = getNormalizedPath(currentFull);
+
+                if (!isSafeTrailUrl(currentPath)) return;
+
+                var trail = getBreadcrumbTrail();
+
+                // Check if current page is already at an earlier position in the trail
+                var existingIndex = -1;
+                for (var i = 0; i < trail.length; i++) {
+                    if (getNormalizedPath(trail[i]) === currentPath) {
+                        existingIndex = i;
+                        break;
+                    }
+                }
+
+                if (existingIndex !== -1) {
+                    // Truncate stack back to this point and update entry
+                    trail = trail.slice(0, existingIndex + 1);
+                    trail[existingIndex] = currentFull;
+                } else {
+                    if (trail.length > 0 && getNormalizedPath(trail[trail.length - 1]) === currentPath) {
+                        trail[trail.length - 1] = currentFull;
+                    } else {
+                        trail.push(currentFull);
+                        if (trail.length > 30) trail.shift();
+                    }
+                }
+
+                saveBreadcrumbTrail(trail);
+            };
+
+            // Call on initial page load
+            if (document.readyState === 'loading') {
+                window.addEventListener('DOMContentLoaded', function() {
+                    window.recordBreadcrumb(window.location.href);
+                });
+            } else {
+                window.recordBreadcrumb(window.location.href);
+            }
+
+            // Global smart back navigation following the breadcrumb stack
+            window.smartGoBack = function(fallbackUrl) {
+                var currentPath = window.location.pathname;
+                var urlParams = new URLSearchParams(window.location.search);
+                var returnTo = urlParams.get('return_to');
+
+                // 1. If explicit return_to is present and valid, prioritize it!
+                if (returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') && getNormalizedPath(returnTo) !== currentPath) {
+                    var trail = getBreadcrumbTrail();
+                    while (trail.length > 0 && getNormalizedPath(trail[trail.length - 1]) === currentPath) {
+                        trail.pop();
+                    }
+                    saveBreadcrumbTrail(trail);
+                    window.location.href = returnTo;
+                    return;
+                }
+
+                // 2. Pop current screen from top of stack
+                var trail = getBreadcrumbTrail();
+                while (trail.length > 0 && getNormalizedPath(trail[trail.length - 1]) === currentPath) {
+                    trail.pop();
+                }
+
+                // 3. Navigate to previous page in trail if available
+                if (trail.length > 0) {
+                    var destination = trail.pop();
+                    saveBreadcrumbTrail(trail);
+                    window.location.href = destination;
+                    return;
+                }
+
+                // 4. Fallback URL if provided
+                if (fallbackUrl && getNormalizedPath(fallbackUrl) !== currentPath) {
+                    window.location.href = fallbackUrl;
+                    return;
+                }
+
+                // 5. Browser history back
+                if (window.history.length > 1) {
+                    window.history.back();
+                    return;
+                }
+
+                // 6. Final fallback
+                window.location.href = "{{ url_for('seller_dashboard') }}";
+            };
         })();
     </script>
 

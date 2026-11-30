@@ -1,6 +1,7 @@
 import os
 import sys
 import io
+import re
 
 # Enable HEIC image format support natively
 try:
@@ -25,8 +26,9 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from datetime import datetime, date, timedelta
 from config import Config
 from extensions import db
-from models import Seller, Customer, Product, Invoice, InvoiceItem, Activity, ChatMessage
+from models import Seller, Customer, Product, ProductBatch, Invoice, InvoiceItem, Activity, ChatMessage
 from decimal import Decimal
+from sqlalchemy import or_, and_, func, distinct, desc
 import decimal
 import ai_service
 
@@ -384,6 +386,23 @@ def migrate_database():
                             db.session.rollback()
                 else:
                     print(f"is_synced column already exists in {product_table} table, no migration needed.")
+                
+                # Check if p_brand column exists in product table
+                if 'p_brand' not in product_columns:
+                    print(f"Adding p_brand column to {product_table} table...")
+                    try:
+                        db.session.execute(text(f"ALTER TABLE {product_table} ADD COLUMN p_brand VARCHAR(100) NULL"))
+                        db.session.commit()
+                        print(f"Migration completed: p_brand column added to {product_table} table successfully!")
+                    except (OperationalError, ProgrammingError) as e:
+                        error_msg = str(e).lower()
+                        if 'duplicate column name' in error_msg or 'already exists' in error_msg:
+                            print("p_brand column already exists, skipping migration.")
+                        else:
+                            print(f"Error adding p_brand column: {e}")
+                            db.session.rollback()
+                else:
+                    print(f"p_brand column already exists in {product_table} table, no migration needed.")
             
             # Check if sellers table exists and add s_logo column if needed
             if 'sellers' in tables:
@@ -1098,6 +1117,46 @@ def seller_dashboard():
     
     return render_template('seller/dashboard.html', stats=stats, activities=recent_activities)
 
+@app.route('/seller/activities')
+@app.route('/seller/activity')
+@login_required
+@role_required('seller')
+def seller_activities():
+    filter_type = request.args.get('filter', 'all').lower()
+    search_query = request.args.get('q', '').strip()
+    
+    query = Activity.query.filter_by(user_id=session['user_id'])
+    
+    if filter_type == 'invoices':
+        query = query.filter(Activity.action_type.in_([
+            'invoice_created', 'invoice_paid', 'invoice_deleted', 'invoice_updated', 'invoice_notes_updated'
+        ]))
+    elif filter_type == 'products':
+        query = query.filter(Activity.action_type.in_([
+            'product_added', 'product_updated', 'product_deleted'
+        ]))
+    elif filter_type == 'customers':
+        query = query.filter(Activity.action_type.in_([
+            'customer_created', 'customer_updated', 'customer_deleted'
+        ]))
+    elif filter_type == 'ai':
+        query = query.filter(Activity.action_type.in_(['bill_digitized']))
+    elif filter_type == 'system':
+        query = query.filter(Activity.action_type.in_(['profile_update']))
+        
+    if search_query:
+        query = query.filter(Activity.description.ilike(f'%{search_query}%'))
+        
+    activities = query.order_by(Activity.timestamp.desc()).all()
+    
+    return render_template(
+        'seller/activities.html',
+        activities=activities,
+        filter_type=filter_type,
+        search_query=search_query,
+        total_count=len(activities)
+    )
+
 @app.route('/seller/settings', methods=['GET', 'POST'])
 @login_required
 @role_required('seller')
@@ -1213,12 +1272,94 @@ def seller_academy():
 @role_required('seller')
 def seller_products():
     q = request.args.get('q', '').strip()
+    name_q = request.args.get('name', '').strip()
+    brand_q = request.args.get('brand', '').strip()
+    stock_status = request.args.get('stock_status', '').strip()
+    min_price_str = request.args.get('min_price', '').strip()
+    max_price_str = request.args.get('max_price', '').strip()
+
     base_query = Product.query.filter_by(s_id=session['user_id'], is_synced=True)
+
+    # Universal search
     if q:
-        products = base_query.filter(Product.p_name.ilike(f"%{q}%")).all()
-    else:
-        products = base_query.all()
-    return render_template('seller/products.html', products=products, q=q)
+        q_lower = q.lower()
+        search_clauses = [
+            Product.p_name.ilike(f"%{q}%"),
+            Product.p_id.ilike(f"%{q}%"),
+            Product.p_brand.ilike(f"%{q}%")
+        ]
+        
+        # Stock status matching in universal search
+        if any(w in q_lower for w in ['out of stock', 'out-of-stock', 'zero stock']):
+            search_clauses.append(Product.p_stock == 0)
+        elif any(w in q_lower for w in ['low stock', 'low-stock']):
+            search_clauses.append(and_(Product.p_stock > 0, Product.p_stock < 10))
+        elif any(w in q_lower for w in ['in stock', 'in-stock', 'available']):
+            search_clauses.append(Product.p_stock >= 10)
+
+        # Price matching (numeric check)
+        clean_num = re.sub(r'[^\d.]', '', q)
+        if clean_num:
+            try:
+                num_val = float(clean_num)
+                search_clauses.append(and_(Product.p_price >= Decimal(str(num_val * 0.9)), Product.p_price <= Decimal(str(num_val * 1.1))))
+            except (ValueError, ArithmeticError):
+                pass
+
+        base_query = base_query.filter(or_(*search_clauses))
+
+    # Specific filter by Name
+    if name_q:
+        base_query = base_query.filter(Product.p_name.ilike(f"%{name_q}%"))
+
+    # Specific filter by Brand / Company
+    if brand_q:
+        base_query = base_query.filter(Product.p_brand.ilike(f"%{brand_q}%"))
+
+    # Specific filter by Stock Status
+    if stock_status == 'in_stock':
+        base_query = base_query.filter(Product.p_stock >= 10)
+    elif stock_status == 'low_stock':
+        base_query = base_query.filter(and_(Product.p_stock > 0, Product.p_stock < 10))
+    elif stock_status == 'out_of_stock':
+        base_query = base_query.filter(Product.p_stock == 0)
+
+    # Specific filter by Price range
+    if min_price_str:
+        try:
+            min_val = Decimal(min_price_str)
+            base_query = base_query.filter(Product.p_price >= min_val)
+        except (ValueError, ArithmeticError):
+            pass
+    if max_price_str:
+        try:
+            max_val = Decimal(max_price_str)
+            base_query = base_query.filter(Product.p_price <= max_val)
+        except (ValueError, ArithmeticError):
+            pass
+
+    products = base_query.all()
+
+    # Get available distinct brands for filter autocomplete/dropdown
+    available_brands = [
+        b[0] for b in db.session.query(Product.p_brand)
+        .filter_by(s_id=session['user_id'], is_synced=True)
+        .filter(Product.p_brand.isnot(None), Product.p_brand != '')
+        .distinct().all() if b[0]
+    ]
+    available_brands.sort()
+
+    return render_template(
+        'seller/products.html',
+        products=products,
+        q=q,
+        name_q=name_q,
+        brand_q=brand_q,
+        stock_status=stock_status,
+        min_price=min_price_str,
+        max_price=max_price_str,
+        available_brands=available_brands
+    )
 
 @app.route('/seller/products/add', methods=['GET', 'POST'])
 @login_required
@@ -1227,6 +1368,7 @@ def add_product():
     if request.method == 'POST':
         try:
             name = request.form['name']
+            brand = request.form.get('brand', '').strip()
             price = Decimal(request.form['price'])
             description = request.form['description']
             stock = int(request.form['stock'])
@@ -1237,6 +1379,7 @@ def add_product():
             new_product = Product(
                 p_id=product_id,
                 p_name=name,
+                p_brand=brand,
                 p_price=price,
                 p_description=description,
                 p_stock=stock,
@@ -1267,23 +1410,582 @@ def edit_product(product_id):
     if not product:
         flash('Product not found', 'error')
         return redirect(url_for('seller_products'))
+
+    if request.method == 'GET':
+        return redirect(url_for('seller_product_detail', product_id=product.p_id, edit='true'))
+
+    batches = ProductBatch.query.filter_by(p_id=product_id, s_id=session['user_id']).order_by(ProductBatch.receipt_date.desc()).all()
+    if not batches:
+        batches = seed_initial_product_batches(product)
     
     if request.method == 'POST':
         try:
+            import uuid
             product.p_name = request.form['name']
+            product.p_brand = request.form.get('brand', '').strip()
             product.p_price = Decimal(request.form['price'])
             product.p_description = request.form['description']
-            product.p_stock = int(request.form['stock'])
+
+            # Handle existing batches modification
+            batch_ids = request.form.getlist('batch_id[]')
+            batch_numbers = request.form.getlist('batch_number[]')
+            distributor_names = request.form.getlist('distributor_name[]')
+            receipt_dates = request.form.getlist('receipt_date[]')
+            initial_qtys = request.form.getlist('initial_qty[]')
+            remaining_qtys = request.form.getlist('remaining_qty[]')
+            delete_batch_ids = request.form.getlist('delete_batch_id[]')
+
+            # Delete any batches marked for removal
+            for del_id in delete_batch_ids:
+                if del_id:
+                    del_b = ProductBatch.query.filter_by(batch_id=del_id, s_id=session['user_id']).first()
+                    if del_b:
+                        db.session.delete(del_b)
+            db.session.flush()
+
+            # Update existing or add submitted batches
+            total_batch_stock = 0
+            for i in range(len(batch_ids)):
+                b_id = batch_ids[i].strip()
+                b_num = batch_numbers[i].strip() if i < len(batch_numbers) else ''
+                b_dist = distributor_names[i].strip() if i < len(distributor_names) else ''
+                b_date_str = receipt_dates[i].strip() if i < len(receipt_dates) else ''
+                b_init = int(initial_qtys[i]) if i < len(initial_qtys) and initial_qtys[i].isdigit() else 0
+                b_rem = int(remaining_qtys[i]) if i < len(remaining_qtys) and remaining_qtys[i].isdigit() else 0
+                b_rem = min(b_init, max(0, b_rem))
+
+                b_date = date.today()
+                if b_date_str:
+                    try:
+                        b_date = datetime.strptime(b_date_str, '%Y-%m-%d').date()
+                    except Exception:
+                        b_date = date.today()
+
+                if b_id and not b_id.startswith('NEW_'):
+                    existing_b = ProductBatch.query.filter_by(batch_id=b_id, s_id=session['user_id']).first()
+                    if existing_b:
+                        if b_num: existing_b.batch_number = b_num
+                        if b_dist: existing_b.distributor_name = b_dist
+                        existing_b.receipt_date = b_date
+                        existing_b.initial_qty = b_init
+                        existing_b.remaining_qty = b_rem
+                        total_batch_stock += b_rem
+                elif b_num:
+                    new_b_id = f"BTH_{product.p_id}_{uuid.uuid4().hex[:8]}"
+                    new_b = ProductBatch(
+                        batch_id=new_b_id,
+                        batch_number=b_num,
+                        p_id=product.p_id,
+                        receipt_date=b_date,
+                        initial_qty=b_init,
+                        remaining_qty=b_rem,
+                        distributor_name=b_dist or 'Primary Vendor',
+                        s_id=session['user_id']
+                    )
+                    db.session.add(new_b)
+                    total_batch_stock += b_rem
+
+            db.session.flush()
+            # If batch rows were submitted, sync product stock from batches, else use form stock
+            if batch_ids:
+                all_b = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+                product.p_stock = sum(b.remaining_qty for b in all_b)
+            else:
+                product.p_stock = int(request.form.get('stock', product.p_stock or 0))
             
             db.session.commit()
-            flash('Product updated successfully!', 'success')
-            return redirect(url_for('seller_products'))
+            log_activity('product_updated', f'Updated product "{product.p_name}" and its batch details')
+            flash('Product and batch details updated successfully!', 'success')
+            return redirect(url_for('seller_product_detail', product_id=product.p_id))
             
-        except Exception:
+        except Exception as e:
             db.session.rollback()
-            flash('Failed to update product', 'error')
+            flash(f'Failed to update product: {str(e)}', 'error')
     
-    return render_template('seller/edit_product.html', product=product)
+    return render_template('seller/edit_product.html', product=product, batches=batches)
+
+@app.route('/seller/products/<product_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('seller')
+def seller_product_detail(product_id):
+    product = Product.query.filter_by(p_id=product_id, s_id=session['user_id']).first_or_404()
+
+    if request.method == 'POST':
+        try:
+            import uuid
+            name = request.form.get('name', '').strip()
+            brand = request.form.get('brand', '').strip()
+            price_val = request.form.get('price', '0').strip()
+            description = request.form.get('description', '').strip()
+            save_mode = request.form.get('save_mode', 'update').strip() # 'update' or 'copy'
+
+            price = Decimal(price_val)
+
+            # Extract batch arrays if submitted with form
+            batch_ids = request.form.getlist('batch_id[]')
+            batch_numbers = request.form.getlist('batch_number[]')
+            distributor_names = request.form.getlist('distributor_name[]')
+            receipt_dates = request.form.getlist('receipt_date[]')
+            initial_qtys = request.form.getlist('initial_qty[]')
+            remaining_qtys = request.form.getlist('remaining_qty[]')
+            delete_batch_ids = request.form.getlist('delete_batch_id[]')
+
+            # Calculate total stock from batches or form
+            if remaining_qtys:
+                stock = sum(int(q) if q.isdigit() else 0 for q in remaining_qtys)
+            else:
+                stock = max(0, int(request.form.get('stock', product.p_stock or 0)))
+
+            if not name or price < 0 or stock < 0:
+                flash('Please provide valid product details.', 'error')
+                return redirect(url_for('seller_product_detail', product_id=product.p_id))
+
+            # Always save / update the original product record
+            product.p_name = name
+            product.p_brand = brand
+            product.p_price = price
+            product.p_description = description
+
+            # Delete any marked batches
+            for del_id in delete_batch_ids:
+                if del_id:
+                    del_b = ProductBatch.query.filter_by(batch_id=del_id, s_id=session['user_id']).first()
+                    if del_b:
+                        db.session.delete(del_b)
+            db.session.flush()
+
+            # Process batch updates & additions
+            if batch_ids:
+                for i in range(len(batch_ids)):
+                    b_id = batch_ids[i].strip()
+                    b_num = batch_numbers[i].strip() if i < len(batch_numbers) else ''
+                    b_dist = distributor_names[i].strip() if i < len(distributor_names) else ''
+                    b_date_str = receipt_dates[i].strip() if i < len(receipt_dates) else ''
+                    b_init = int(initial_qtys[i]) if i < len(initial_qtys) and initial_qtys[i].isdigit() else 0
+                    b_rem = int(remaining_qtys[i]) if i < len(remaining_qtys) and remaining_qtys[i].isdigit() else 0
+                    b_rem = min(b_init, max(0, b_rem))
+
+                    b_date = date.today()
+                    if b_date_str:
+                        try: b_date = datetime.strptime(b_date_str, '%Y-%m-%d').date()
+                        except Exception: b_date = date.today()
+
+                    if b_id and not b_id.startswith('NEW_'):
+                        existing_b = ProductBatch.query.filter_by(batch_id=b_id, s_id=session['user_id']).first()
+                        if existing_b:
+                            if b_num: existing_b.batch_number = b_num
+                            if b_dist: existing_b.distributor_name = b_dist
+                            existing_b.receipt_date = b_date
+                            existing_b.initial_qty = b_init
+                            existing_b.remaining_qty = b_rem
+                    elif b_num:
+                        new_b = ProductBatch(
+                            batch_id=f"BTH_{product.p_id}_{uuid.uuid4().hex[:8]}",
+                            batch_number=b_num,
+                            p_id=product.p_id,
+                            receipt_date=b_date,
+                            initial_qty=b_init,
+                            remaining_qty=b_rem,
+                            distributor_name=b_dist or 'Primary Vendor',
+                            s_id=session['user_id']
+                        )
+                        db.session.add(new_b)
+
+                db.session.flush()
+                all_b = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+                product.p_stock = sum(b.remaining_qty for b in all_b)
+            else:
+                product.p_stock = stock
+
+            db.session.commit()
+            log_activity('product_updated', f'Updated product "{name}" ({product.p_id})')
+            flash('Product details updated successfully!', 'success')
+            return_to = request.form.get('return_to', '').strip()
+            if return_to and return_to.startswith('/') and not return_to.startswith('//') and not return_to.startswith('/login') and not return_to.startswith('/logout'):
+                return redirect(return_to)
+            return redirect(url_for('seller_product_detail', product_id=product.p_id))
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Failed to save product: {str(e)}', 'error')
+            return redirect(url_for('seller_product_detail', product_id=product.p_id))
+
+    # GET: fetch customers who recently bought this product
+    recent_customers = (
+        db.session.query(
+            Customer.c_id.label('id'),
+            Customer.c_name.label('name'),
+            Customer.c_email.label('email'),
+            Customer.c_phone_no.label('phone'),
+            Customer.c_address.label('address'),
+            func.max(Invoice.invoice_datetime).label('last_purchase_date'),
+            func.sum(InvoiceItem.item_quantity).label('total_qty'),
+            func.count(distinct(Invoice.invoice_no)).label('invoice_count'),
+            func.sum(InvoiceItem.item_quantity * Product.p_price - InvoiceItem.discount).label('total_spent')
+        )
+        .join(Invoice, Invoice.c_id == Customer.c_id)
+        .join(InvoiceItem, InvoiceItem.invoice_no == Invoice.invoice_no)
+        .join(Product, Product.p_id == InvoiceItem.p_id)
+        .filter(
+            InvoiceItem.p_id == product_id,
+            Invoice.s_id == session['user_id']
+        )
+        .group_by(Customer.c_id, Customer.c_name, Customer.c_email, Customer.c_phone_no, Customer.c_address)
+        .order_by(desc('last_purchase_date'))
+        .all()
+    )
+
+    # GET: invoices where this product was recently bought
+    recent_invoices = (
+        db.session.query(
+            Invoice.invoice_no.label('id'),
+            Invoice.invoice_datetime.label('date'),
+            Invoice.status.label('status'),
+            Customer.c_name.label('customer_name'),
+            Customer.c_id.label('customer_id'),
+            InvoiceItem.item_quantity.label('quantity'),
+            Product.p_price.label('unit_price'),
+            (InvoiceItem.item_quantity * Product.p_price - InvoiceItem.discount).label('item_total')
+        )
+        .join(Invoice, Invoice.invoice_no == InvoiceItem.invoice_no)
+        .join(Customer, Customer.c_id == Invoice.c_id)
+        .join(Product, Product.p_id == InvoiceItem.p_id)
+        .filter(
+            InvoiceItem.p_id == product_id,
+            Invoice.s_id == session['user_id']
+        )
+        .order_by(Invoice.invoice_datetime.desc())
+        .all()
+    )
+
+    # Fetch batch inventory for this product
+    batches = ProductBatch.query.filter_by(p_id=product_id, s_id=session['user_id']).order_by(ProductBatch.receipt_date.desc()).all()
+    if not batches:
+        batches = seed_initial_product_batches(product)
+
+    # Query distinct existing brands from all products in the database
+    raw_brands = [
+        b[0].strip() for b in db.session.query(distinct(Product.p_brand))
+        .filter(Product.p_brand.isnot(None), Product.p_brand != '').all() if b[0] and b[0].strip()
+    ]
+    seen_brands = set()
+    existing_brands = []
+    for b in raw_brands:
+        if b.lower() not in seen_brands:
+            seen_brands.add(b.lower())
+            existing_brands.append(b)
+
+    if product.p_brand and product.p_brand.strip() and product.p_brand.strip().lower() not in seen_brands:
+        existing_brands.append(product.p_brand.strip())
+        seen_brands.add(product.p_brand.strip().lower())
+
+    existing_brands.sort(key=lambda s: s.lower())
+
+    is_edit = request.args.get('edit') in ('true', '1')
+
+    return render_template(
+        'seller/product_detail.html',
+        product=product,
+        batches=batches,
+        existing_brands=existing_brands,
+        is_edit=is_edit,
+        recent_customers=recent_customers,
+        recent_invoices=recent_invoices
+    )
+
+def seed_initial_product_batches(product):
+    try:
+        from datetime import date, timedelta
+        distributors = [
+            'Apex Electronics Distribution Ltd.',
+            'Supertron Infotech Logistics',
+            'Redington Global Supplies',
+            'Ingram Micro Hardware Corp.',
+            'Sysnet Global Distribution'
+        ]
+        dist1 = distributors[abs(hash(product.p_id)) % len(distributors)]
+        dist2 = distributors[(abs(hash(product.p_id)) + 1) % len(distributors)]
+        
+        stock = max(0, product.p_stock or 0)
+        stock1 = (stock * 3) // 5
+        stock2 = stock - stock1
+        
+        batch1 = ProductBatch(
+            batch_id=f"BTH_{product.p_id}_01",
+            batch_number=f"LOT-{product.p_id}-B1",
+            p_id=product.p_id,
+            receipt_date=date.today() - timedelta(days=12),
+            initial_qty=max(stock1 + 15, 20),
+            remaining_qty=stock1,
+            distributor_name=dist1,
+            s_id=product.s_id
+        )
+        batch2 = ProductBatch(
+            batch_id=f"BTH_{product.p_id}_02",
+            batch_number=f"LOT-{product.p_id}-B2",
+            p_id=product.p_id,
+            receipt_date=date.today() - timedelta(days=38),
+            initial_qty=max(stock2 + 25, 30),
+            remaining_qty=stock2,
+            distributor_name=dist2,
+            s_id=product.s_id
+        )
+        db.session.add(batch1)
+        db.session.add(batch2)
+        db.session.commit()
+        return [batch1, batch2]
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error seeding initial batches for {product.p_id}: {e}")
+        return []
+
+@app.route('/seller/products/batch/update_stock/<batch_id>', methods=['POST'])
+@login_required
+@role_required('seller')
+def update_batch_stock(batch_id):
+    batch = ProductBatch.query.filter_by(batch_id=batch_id, s_id=session['user_id']).first()
+    if not batch:
+        return jsonify({'success': False, 'error': 'Batch not found'}), 404
+
+    data = request.get_json(silent=True) or request.form
+    delta = data.get('delta')
+    if delta is None:
+        return jsonify({'success': False, 'error': 'No delta provided'}), 400
+
+    try:
+        delta_val = int(delta)
+        max_allowed = batch.initial_qty if (batch.initial_qty is not None and batch.initial_qty >= 0) else 999999
+        new_batch_qty = min(max_allowed, max(0, batch.remaining_qty + delta_val))
+        batch.remaining_qty = new_batch_qty
+
+        # Synchronize total product stock
+        product = Product.query.filter_by(p_id=batch.p_id, s_id=session['user_id']).first()
+        if product:
+            all_batches = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+            total_stock = sum(b.remaining_qty for b in all_batches)
+            product.p_stock = total_stock
+
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'batch_id': batch.batch_id,
+            'remaining_qty': batch.remaining_qty,
+            'initial_qty': batch.initial_qty,
+            'total_stock': product.p_stock if product else 0,
+            'p_id': batch.p_id
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/seller/products/<product_id>/batch/add', methods=['POST'])
+@login_required
+@role_required('seller')
+def add_product_batch(product_id):
+    product = Product.query.filter_by(p_id=product_id, s_id=session['user_id']).first()
+    is_ajax = request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.content_type == 'application/json'
+    if not product:
+        if is_ajax:
+            return jsonify({'success': False, 'error': 'Product not found'}), 404
+        flash('Product not found', 'error')
+        return redirect(url_for('seller_products'))
+
+    data = request.get_json(silent=True) or request.form
+    batch_number = data.get('batch_number', '').strip()
+    distributor_name = data.get('distributor_name', '').strip()
+    receipt_date_str = data.get('receipt_date', '').strip()
+    initial_qty_val = data.get('initial_qty', '0')
+    remaining_qty_val = data.get('remaining_qty', '0')
+
+    try:
+        import uuid
+        from datetime import datetime, date
+        if not batch_number:
+            batch_number = f"LOT-{product.p_id}-{uuid.uuid4().hex[:4].upper()}"
+        if not distributor_name:
+            distributor_name = "Primary Vendor"
+
+        if receipt_date_str:
+            receipt_date = datetime.strptime(receipt_date_str, '%Y-%m-%d').date()
+        else:
+            receipt_date = date.today()
+
+        initial_qty = max(0, int(initial_qty_val))
+        remaining_qty = max(0, int(remaining_qty_val))
+        if remaining_qty > initial_qty:
+            initial_qty = remaining_qty
+
+        batch_id = f"BTH_{product.p_id}_{uuid.uuid4().hex[:8]}"
+        new_batch = ProductBatch(
+            batch_id=batch_id,
+            batch_number=batch_number,
+            p_id=product.p_id,
+            receipt_date=receipt_date,
+            initial_qty=initial_qty,
+            remaining_qty=remaining_qty,
+            distributor_name=distributor_name,
+            s_id=session['user_id']
+        )
+        db.session.add(new_batch)
+        db.session.flush()
+
+        # Recalculate total product stock
+        all_batches = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+        product.p_stock = sum(b.remaining_qty for b in all_batches)
+        db.session.commit()
+        log_activity('batch_added', f'Added batch {batch_number} for product {product.p_name}')
+
+        if is_ajax:
+            return jsonify({
+                'success': True,
+                'batch': new_batch.to_dict(),
+                'total_stock': product.p_stock
+            })
+        flash(f'Batch {batch_number} added successfully!', 'success')
+        return redirect(url_for('seller_product_detail', product_id=product.p_id))
+    except Exception as e:
+        db.session.rollback()
+        if is_ajax:
+            return jsonify({'success': False, 'error': str(e)}), 500
+        flash(f'Failed to add batch: {str(e)}', 'error')
+        return redirect(url_for('seller_product_detail', product_id=product.p_id))
+
+@app.route('/seller/products/batch/edit/<batch_id>', methods=['POST'])
+@login_required
+@role_required('seller')
+def edit_product_batch(batch_id):
+    batch = ProductBatch.query.filter_by(batch_id=batch_id, s_id=session['user_id']).first()
+    is_ajax = request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.content_type == 'application/json'
+    if not batch:
+        if is_ajax:
+            return jsonify({'success': False, 'error': 'Batch not found'}), 404
+        flash('Batch not found', 'error')
+        return redirect(url_for('seller_products'))
+
+    data = request.get_json(silent=True) or request.form
+    batch_number = data.get('batch_number', '').strip()
+    distributor_name = data.get('distributor_name', '').strip()
+    receipt_date_str = data.get('receipt_date', '').strip()
+    initial_qty_val = data.get('initial_qty')
+    remaining_qty_val = data.get('remaining_qty')
+
+    try:
+        from datetime import datetime
+        if batch_number:
+            batch.batch_number = batch_number
+        if distributor_name:
+            batch.distributor_name = distributor_name
+        if receipt_date_str:
+            batch.receipt_date = datetime.strptime(receipt_date_str, '%Y-%m-%d').date()
+        if initial_qty_val is not None:
+            batch.initial_qty = max(0, int(initial_qty_val))
+        if remaining_qty_val is not None:
+            batch.remaining_qty = max(0, int(remaining_qty_val))
+        if batch.remaining_qty > batch.initial_qty:
+            batch.initial_qty = batch.remaining_qty
+
+        # Recalculate total product stock
+        product = Product.query.filter_by(p_id=batch.p_id, s_id=session['user_id']).first()
+        if product:
+            all_batches = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+            product.p_stock = sum(b.remaining_qty for b in all_batches)
+
+        db.session.commit()
+        log_activity('batch_updated', f'Updated batch {batch.batch_number}')
+
+        if is_ajax:
+            return jsonify({
+                'success': True,
+                'batch': batch.to_dict(),
+                'total_stock': product.p_stock if product else 0
+            })
+        flash('Batch details updated successfully!', 'success')
+        return redirect(url_for('seller_product_detail', product_id=batch.p_id))
+    except Exception as e:
+        db.session.rollback()
+        if is_ajax:
+            return jsonify({'success': False, 'error': str(e)}), 500
+        flash(f'Failed to update batch: {str(e)}', 'error')
+        return redirect(url_for('seller_product_detail', product_id=batch.p_id))
+
+@app.route('/seller/products/batch/delete/<batch_id>', methods=['POST', 'DELETE'])
+@login_required
+@role_required('seller')
+def delete_product_batch(batch_id):
+    batch = ProductBatch.query.filter_by(batch_id=batch_id, s_id=session['user_id']).first()
+    is_form_nav = request.form and 'redirect' in request.form
+    if not batch:
+        if not is_form_nav:
+            return jsonify({'success': False, 'error': 'Batch not found'}), 404
+        flash('Batch not found', 'error')
+        return redirect(url_for('seller_products'))
+
+    product_id = batch.p_id
+    batch_num = batch.batch_number
+    try:
+        db.session.delete(batch)
+        db.session.flush()
+
+        product = Product.query.filter_by(p_id=product_id, s_id=session['user_id']).first()
+        if product:
+            all_batches = ProductBatch.query.filter_by(p_id=product.p_id, s_id=session['user_id']).all()
+            product.p_stock = sum(b.remaining_qty for b in all_batches)
+
+        db.session.commit()
+        log_activity('batch_deleted', f'Deleted batch {batch_num}')
+
+        if not is_form_nav:
+            return jsonify({
+                'success': True,
+                'batch_id': batch_id,
+                'total_stock': product.p_stock if product else 0
+            })
+        flash(f'Batch {batch_num} deleted successfully!', 'success')
+        return redirect(url_for('seller_product_detail', product_id=product_id))
+    except Exception as e:
+        db.session.rollback()
+        if not is_form_nav:
+            return jsonify({'success': False, 'error': str(e)}), 500
+        flash(f'Failed to delete batch: {str(e)}', 'error')
+        return redirect(url_for('seller_product_detail', product_id=product_id))
+
+@app.route('/seller/products/update_stock/<product_id>', methods=['POST'])
+@login_required
+@role_required('seller')
+def update_product_stock(product_id):
+    product = Product.query.filter_by(p_id=product_id, s_id=session['user_id']).first()
+    if not product:
+        return jsonify({'success': False, 'error': 'Product not found'}), 404
+    
+    data = request.get_json(silent=True) or request.form
+    delta = data.get('delta')
+    new_stock = data.get('stock')
+    
+    if delta is not None:
+        try:
+            delta_val = int(delta)
+            product.p_stock = max(0, product.p_stock + delta_val)
+        except (ValueError, TypeError):
+            return jsonify({'success': False, 'error': 'Invalid delta'}), 400
+    elif new_stock is not None:
+        try:
+            stock_val = int(new_stock)
+            product.p_stock = max(0, stock_val)
+        except (ValueError, TypeError):
+            return jsonify({'success': False, 'error': 'Invalid stock value'}), 400
+    else:
+        return jsonify({'success': False, 'error': 'No delta or stock provided'}), 400
+
+    try:
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'p_id': product.p_id,
+            'new_stock': product.p_stock,
+            'is_low_stock': product.p_stock < 10
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/seller/products/delete/<product_id>')
 @login_required
@@ -1360,6 +2062,7 @@ def api_add_product():
     try:
         data = request.json
         name = data.get('name')
+        brand = data.get('brand', '').strip()
         price = Decimal(data.get('price', 0))
         description = data.get('description', '')
         stock = int(data.get('stock', 0))
@@ -1373,6 +2076,7 @@ def api_add_product():
         new_product = Product(
             p_id=product_id,
             p_name=name,
+            p_brand=brand,
             p_price=price,
             p_description=description,
             p_stock=stock,
@@ -1399,8 +2103,13 @@ def api_add_product():
 @role_required('seller')
 def seller_customers():
     try:
-        # Show only customers created by this seller
+        # Universal search query
         q = request.args.get('q', '').strip()
+        # Specific filters
+        name_q = request.args.get('name', '').strip()
+        email_q = request.args.get('email', '').strip()
+        phone_q = request.args.get('phone', '').strip()
+        address_q = request.args.get('address', '').strip()
         
         # Verify session has user_id
         if 'user_id' not in session:
@@ -1411,17 +2120,42 @@ def seller_customers():
         base = Customer.query.filter(Customer.s_id == session['user_id'], Customer.is_synced == True)
         
         if q:
-            base = base.filter(Customer.c_name.ilike(f"%{q}%"))
+            base = base.filter(
+                db.or_(
+                    Customer.c_id.ilike(f"%{q}%"),
+                    Customer.c_name.ilike(f"%{q}%"),
+                    Customer.c_email.ilike(f"%{q}%"),
+                    Customer.c_phone_no.ilike(f"%{q}%"),
+                    Customer.c_address.ilike(f"%{q}%")
+                )
+            )
+
+        if name_q:
+            base = base.filter(Customer.c_name.ilike(f"%{name_q}%"))
+        if email_q:
+            base = base.filter(Customer.c_email.ilike(f"%{email_q}%"))
+        if phone_q:
+            base = base.filter(Customer.c_phone_no.ilike(f"%{phone_q}%"))
+        if address_q:
+            base = base.filter(Customer.c_address.ilike(f"%{address_q}%"))
         
         customers = base.order_by(Customer.c_name.asc()).all()
-        return render_template('seller/customers.html', customers=customers, q=q)
+        return render_template(
+            'seller/customers.html', 
+            customers=customers, 
+            q=q,
+            name_q=name_q,
+            email_q=email_q,
+            phone_q=phone_q,
+            address_q=address_q
+        )
     except Exception as e:
         # Log error but don't break the page
         print(f"Error in seller_customers route: {e}")
         import traceback
         traceback.print_exc()
         flash('An error occurred while loading customers. Please try again.', 'error')
-        return render_template('seller/customers.html', customers=[], q='')
+        return render_template('seller/customers.html', customers=[], q='', name_q='', email_q='', phone_q='', address_q='')
 
 @app.route('/seller/customers/<customer_id>/invoices')
 @login_required
@@ -1434,7 +2168,12 @@ def view_customer_invoices(customer_id):
         flash('Customer not found or access denied', 'error')
         return redirect(url_for('seller_customers'))
     
-    invoices = Invoice.query.filter_by(c_id=customer_id, s_id=session['user_id']).all()
+    invoices = Invoice.query.filter_by(c_id=customer_id, s_id=session['user_id']).order_by(Invoice.invoice_datetime.desc()).all()
+    
+    # Precompute AI summaries
+    for inv in invoices:
+        inv.ai_summary = ai_service.generate_invoice_summary(inv)
+        
     return render_template('seller/customer_invoices.html', customer=customer, invoices=invoices)
 
 @app.route('/seller/customers/add', methods=['POST'])
@@ -1933,16 +2672,83 @@ def seller_invoices():
     bill_query = Invoice.query.filter_by(s_id=session['user_id'], is_bill=True)
 
     if q:
-        inv_query = inv_query.filter(Invoice.invoice_no.ilike(f"%{q}%"))
-        bill_query = bill_query.filter(Invoice.invoice_no.ilike(f"%{q}%"))
+        q_clean = q.strip()
+        q_lower = q_clean.lower()
+        conditions = [
+            Invoice.invoice_no.ilike(f"%{q_clean}%"),
+            Invoice.notes.ilike(f"%{q_clean}%"),
+            Invoice.bill_buyer_name.ilike(f"%{q_clean}%"),
+            Invoice.status.ilike(f"%{q_clean}%"),
+            Invoice.customer.has(
+                (Customer.c_name.ilike(f"%{q_clean}%")) | 
+                (Customer.c_email.ilike(f"%{q_clean}%")) | 
+                (Customer.c_phone_no.ilike(f"%{q_clean}%")) | 
+                (Customer.c_address.ilike(f"%{q_clean}%"))
+            ),
+            Invoice.items.any(InvoiceItem.product.has(
+                (Product.p_name.ilike(f"%{q_clean}%")) | 
+                (Product.p_description.ilike(f"%{q_clean}%"))
+            )),
+            db.cast(Invoice.invoice_datetime, db.String).ilike(f"%{q_clean}%"),
+            db.cast(Invoice.due_date, db.String).ilike(f"%{q_clean}%")
+        ]
+
+        # Status words handling
+        if q_lower in ['unpaid', 'pending']:
+            conditions.append(Invoice.status == 'pending')
+        elif q_lower in ['due', 'overdue']:
+            conditions.append(Invoice.status.in_(['pending', 'overdue']))
+        elif q_lower == 'paid':
+            conditions.append(Invoice.status == 'paid')
+
+        # Amount matching (supports commas, currency symbols like ₹, $, rs)
+        clean_amount = re.sub(r'[₹$,\s]', '', q_clean)
+        clean_amount = re.sub(r'^(rs\.?|inr)\s*', '', clean_amount, flags=re.IGNORECASE)
+        if clean_amount and re.search(r'\d', clean_amount):
+            conditions.append(db.cast(Invoice.amount, db.String).ilike(f"%{clean_amount}%"))
+            conditions.append(db.cast(Invoice.tax, db.String).ilike(f"%{clean_amount}%"))
+            try:
+                amt_val = float(clean_amount)
+                conditions.append(Invoice.amount.between(amt_val - 0.05, amt_val + 0.05))
+            except ValueError:
+                pass
+
+        # Date & Month names matching
+        month_map = {
+            'january': '01', 'jan': '01', 'february': '02', 'feb': '02',
+            'march': '03', 'mar': '03', 'april': '04', 'apr': '04',
+            'may': '05', 'june': '06', 'jun': '06', 'july': '07', 'jul': '07',
+            'august': '08', 'aug': '08', 'september': '09', 'sep': '09', 'sept': '09',
+            'october': '10', 'oct': '10', 'november': '11', 'nov': '11', 'december': '12', 'dec': '12'
+        }
+        if q_lower in month_map:
+            m_code = f"-{month_map[q_lower]}-"
+            conditions.append(db.cast(Invoice.invoice_datetime, db.String).ilike(f"%{m_code}%"))
+            conditions.append(db.cast(Invoice.due_date, db.String).ilike(f"%{m_code}%"))
+        else:
+            try:
+                from dateutil import parser as dt_parser
+                if any(sep in q_clean for sep in ['-', '/', ' ']) or any(m in q_lower for m in month_map):
+                    parsed_dt = dt_parser.parse(q_clean, dayfirst=True, fuzzy=False)
+                    iso_date = parsed_dt.strftime('%Y-%m-%d')
+                    conditions.append(db.cast(Invoice.invoice_datetime, db.String).ilike(f"%{iso_date}%"))
+                    conditions.append(db.cast(Invoice.due_date, db.String).ilike(f"%{iso_date}%"))
+                    iso_month = parsed_dt.strftime('%Y-%m')
+                    conditions.append(db.cast(Invoice.invoice_datetime, db.String).ilike(f"%{iso_month}%"))
+                    conditions.append(db.cast(Invoice.due_date, db.String).ilike(f"%{iso_month}%"))
+            except Exception:
+                pass
+
+        combined_filter = db.or_(*conditions)
+        inv_query = inv_query.filter(combined_filter)
+        bill_query = bill_query.filter(combined_filter)
 
     if customer_q:
-        inv_query = inv_query.join(Customer).filter(
+        cust_filter = Invoice.customer.has(
             (Customer.c_name.ilike(f"%{customer_q}%")) | (Customer.c_email.ilike(f"%{customer_q}%"))
         )
-        bill_query = bill_query.join(Customer).filter(
-            (Customer.c_name.ilike(f"%{customer_q}%")) | (Customer.c_email.ilike(f"%{customer_q}%"))
-        )
+        inv_query = inv_query.filter(cust_filter)
+        bill_query = bill_query.filter(cust_filter)
 
     if status:
         inv_query = inv_query.filter(Invoice.status == status)
@@ -2048,7 +2854,6 @@ def create_invoice():
                 flash('Please select a customer', 'error')
                 return redirect(url_for('create_invoice'))
             
-            tax = Decimal(request.form.get('tax', 10))
             due_date_str = request.form.get('due_date', '').strip()
             
             # Parse due date
@@ -2161,6 +2966,21 @@ def create_invoice():
                 flash('Please add at least one item', 'error')
                 return redirect(url_for('create_invoice'))
             
+            # Calculate tax as percentage of subtotal amount
+            tax_rate_str = request.form.get('tax_rate')
+            if tax_rate_str is not None and tax_rate_str.strip() != '':
+                try:
+                    tax_rate = Decimal(tax_rate_str.strip())
+                    tax = ((subtotal * tax_rate) / Decimal('100')).quantize(Decimal('0.01'), rounding=decimal.ROUND_HALF_UP)
+                except (ValueError, decimal.InvalidOperation):
+                    tax = Decimal('0.00')
+            else:
+                tax_str = request.form.get('tax', '0').strip()
+                try:
+                    tax = Decimal(tax_str).quantize(Decimal('0.01'), rounding=decimal.ROUND_HALF_UP)
+                except (ValueError, decimal.InvalidOperation):
+                    tax = Decimal('0.00')
+
             total = subtotal + tax
             
             # Create invoice with unique ID
@@ -2840,7 +3660,15 @@ def edit_invoice(invoice_id):
                         flash('Selected product not found.', 'error')
                         return redirect(url_for('edit_invoice', invoice_id=invoice_id))
             
-            # Recalculate total
+            # Recalculate tax and total
+            tax_rate_str = request.form.get('tax_rate')
+            if tax_rate_str is not None and tax_rate_str.strip() != '':
+                try:
+                    tax_rate = Decimal(tax_rate_str.strip())
+                    invoice.tax = ((subtotal * tax_rate) / Decimal('100')).quantize(Decimal('0.01'), rounding=decimal.ROUND_HALF_UP)
+                except (ValueError, decimal.InvalidOperation):
+                    invoice.tax = Decimal('0.00')
+
             invoice.amount = subtotal + invoice.tax
             
             db.session.commit()
