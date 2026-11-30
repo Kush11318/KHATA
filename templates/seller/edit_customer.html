@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Edit Customer - Khata{% endblock %}
 
@@ -12,11 +12,25 @@
 
 {% block content %}
 <div class="dashboard">
-    <div class="section-header">
-        <h2 class="section-title">Edit Customer</h2>
+    <div class="section-header" style="display: flex; align-items: center; gap: 10px;">
+        <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_customers') }}')" class="back-arrow-btn" title="Back to Customers">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="section-title" style="margin: 0;">Edit Customer</h2>
     </div>
 
     <div class="card">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1.5px solid #e2e8f0;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #0f172a; color: #ffffff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2.5px solid #000000; box-shadow: 2px 2px 0px #000000;">
+                {{ customer.name[:2]|upper }}
+            </div>
+            <div>
+                <h3 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0; color: #0f172a; letter-spacing: -0.3px;">
+                    {{ customer.name }}
+                </h3>
+                <span style="font-size: 12px; font-family: monospace; font-weight: 700; color: #64748b;">ID: {{ customer.id }}</span>
+            </div>
+        </div>
         <h3 class="form-section-title">Customer Details</h3>
         <form method="POST">
             <div class="form-group">

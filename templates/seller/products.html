@@ -105,6 +105,26 @@
     transform: rotate(-45deg) translate(1px, -1px);
   }
 
+  .product-row {
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.15s ease !important;
+  }
+  .product-row:hover td {
+    background-color: #f8fafc !important;
+  }
+  .product-row:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -4px rgba(70, 72, 212, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+    position: relative;
+    z-index: 10;
+  }
+  .product-row:hover .product-name strong {
+    color: #4648d4;
+    transition: color 0.15s ease;
+  }
+
   .product-row.is-selected td {
     background-color: rgba(70, 72, 212, 0.05) !important;
   }
@@ -152,31 +172,266 @@
     white-space: nowrap !important;
     color: #1e293b !important;
   }
+
+  /* Filters & Universal Search Bar Styling */
+  .comic-filter-toggle-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+  .comic-filter-toggle-btn:hover {
+    transform: translate(-2px, -2px) !important;
+    box-shadow: 5px 5px 0px #000000 !important;
+    background-color: #fafafa !important;
+  }
+  .comic-filter-toggle-btn:active {
+    transform: translate(1px, 1px) !important;
+    box-shadow: 1px 1px 0px #000000 !important;
+  }
+
+  .filter-bubble {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    background: #ffffff !important;
+    border: 2px solid #000000 !important;
+    border-radius: 9999px !important;
+    box-shadow: 2.5px 2.5px 0px #000000 !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #1e293b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.4px !important;
+    transition: all 0.18s ease !important;
+    line-height: 1 !important;
+  }
+  .filter-bubble:hover {
+    transform: translateY(-1.5px) !important;
+    box-shadow: 3.5px 3.5px 0px #000000 !important;
+  }
+
+  .bubble-remove {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    opacity: 0.65 !important;
+    transition: all 0.15s ease !important;
+  }
+  .bubble-remove:hover {
+    opacity: 1 !important;
+    color: #ef4444 !important;
+    transform: scale(1.25) !important;
+  }
+
+  .expandable-search-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .search-bar-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 2.5px solid #000000;
+    box-shadow: 3px 3px 0px #000000;
+    border-radius: 12px;
+    height: 44px;
+    box-sizing: border-box;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+
+  .search-bar-input-wrapper:hover {
+    box-shadow: 5px 5px 0px #000000;
+    transform: translate(-1px, -1px);
+  }
+
+  .search-bar-input-wrapper.is-collapsed {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .search-bar-input-wrapper.is-expanded {
+    width: 290px;
+    max-width: calc(100vw - 80px);
+    padding: 0 10px 0 14px;
+  }
+
+  .header-search-input {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    width: 100% !important;
+    margin: 0 4px !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
+
+  .header-search-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #000000;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    transition: transform 0.15s ease;
+  }
+
+  .header-search-btn:hover {
+    transform: scale(1.15);
+  }
+
+  .header-search-close-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    color: #64748b;
+    font-size: 14px;
+    flex-shrink: 0;
+    padding: 0;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+  }
+
+  .header-search-close-btn:hover {
+    color: #ef4444;
+    transform: scale(1.2);
+  }
+
+  /* Inline Table Stock Stepper Widget */
+  .list-stock-bubble {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s ease;
+  }
+  .list-stock-bubble:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+  }
+  .list-stock-num {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    color: #0f172a;
+    font-family: 'Manrope', -apple-system, sans-serif;
+    min-width: 26px;
+    text-align: center;
+  }
+  .list-stock-unit {
+    font-size: 11px;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .list-stock-bubble.low-stock {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+  .list-stock-bubble.low-stock .list-stock-num {
+    color: #dc2626;
+  }
+
+  /* Fly badge animation */
+  @keyframes flyUpFade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0) scale(0.7);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-50%, -8px) scale(1.15);
+    }
+    75% {
+      opacity: 0.9;
+      transform: translate(-50%, -18px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -28px) scale(0.85);
+    }
+  }
+
+  @keyframes flyDownFade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0) scale(0.7);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-50%, 8px) scale(1.15);
+    }
+    75% {
+      opacity: 0.9;
+      transform: translate(-50%, 18px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 28px) scale(0.85);
+    }
+  }
+
+  .stock-fly-badge {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    font-family: 'Manrope', -apple-system, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .stock-fly-up {
+    color: #16a34a;
+    top: -2px;
+    animation: flyUpFade 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .stock-fly-down {
+    color: #dc2626;
+    bottom: -2px;
+    animation: flyDownFade 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
 </style>
 
 <div class="dashboard">
+  <!-- Section Header -->
   <div class="section-header flex flex-wrap items-center justify-between gap-4">
     <h2 class="section-title">Product Management</h2>
     <div class="inline-flex items-center gap-3">
-      <form
-        method="get"
-        action="{{ url_for('seller_products') }}"
-        class="inline-flex items-center"
-        style="gap: 8px"
-      >
-        <input
-          type="text"
-          name="q"
-          value="{{ q or '' }}"
-          class="form-input"
-          placeholder="Search products by name"
-        />
-        <button type="submit" class="btn btn-outline">Search</button>
-        {% if q %}
-        <a href="{{ url_for('seller_products') }}" class="btn btn-outline">Clear</a>
-        {% endif %}
-      </form>
-
       {% if products %}
       <button
         type="button"
@@ -198,68 +453,325 @@
     </div>
   </div>
 
+  <!-- Filters & Universal Search Bar -->
+  <div class="filters-search-bar" style="display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+    <!-- Filters Button -->
+    <button
+      type="button"
+      id="toggleProductFilterBtn"
+      onclick="toggleProductFilterPanel()"
+      class="comic-filter-toggle-btn"
+      style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; background: #ffffff; border: 2.5px solid #000000; border-radius: 12px; box-shadow: 3px 3px 0px #000000; font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; user-select: none;"
+    >
+      <i class="fas fa-sliders-h" style="font-size: 13px;"></i>
+      <span id="productFilterToggleText">Filters</span>
+      {% if (name_q or brand_q or stock_status or min_price or max_price) %}
+      <span style="display: inline-flex; align-items: center; justify-content: center; width: 7px; height: 7px; background: #4648d4; border-radius: 50%;"></span>
+      {% endif %}
+      <i id="productFilterToggleIcon" class="fas fa-chevron-down" style="font-size: 11px; transition: transform 0.25s ease; margin-left: 2px;"></i>
+    </button>
+
+    <!-- Quick Expandable Universal Search Button right next to Filters button -->
+    <div class="expandable-search-wrapper" id="productSearchContainer">
+      <form method="get" action="{{ url_for('seller_products') }}" id="productSearchForm" style="margin: 0; display: inline-flex; align-items: center;">
+        {% if name_q %}<input type="hidden" name="name" value="{{ name_q }}">{% endif %}
+        {% if brand_q %}<input type="hidden" name="brand" value="{{ brand_q }}">{% endif %}
+        {% if stock_status %}<input type="hidden" name="stock_status" value="{{ stock_status }}">{% endif %}
+        {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+        {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+
+        <div id="productSearchBarWrapper" class="search-bar-input-wrapper {% if q %}is-expanded{% else %}is-collapsed{% endif %}">
+          <button type="button" class="header-search-btn" id="productSearchTriggerBtn" onclick="toggleProductSearch(event)" title="Search">
+            <i class="fas fa-search"></i>
+          </button>
+          <input
+            type="text"
+            id="productSearchInput"
+            name="q"
+            value="{{ q or '' }}"
+            class="header-search-input"
+            placeholder="Search name, brand, price, stock status..."
+            autocomplete="off"
+            style="{% if not q %}display: none;{% endif %}"
+            onkeydown="handleProductSearchKeydown(event)"
+          />
+          <button
+            type="button"
+            class="header-search-close-btn"
+            id="productSearchCloseBtn"
+            onclick="clearProductSearch(event)"
+            title="Clear search"
+            style="{% if not q %}display: none;{% endif %}"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Small Bubbles to the Right of the Search Bar -->
+    <div id="applied-product-filter-bubbles" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+      {% if q %}
+      <span class="filter-bubble" title="Active search query">
+        <i class="fas fa-search" style="font-size: 10px; opacity: 0.7;"></i>
+        <span>Search: "<strong>{{ q }}</strong>"</span>
+        <a href="{{ url_for('seller_products', name=name_q, brand=brand_q, stock_status=stock_status, min_price=min_price, max_price=max_price) }}" class="bubble-remove" title="Remove search filter">&times;</a>
+      </span>
+      {% endif %}
+
+      {% if brand_q %}
+      <span class="filter-bubble" title="Brand filter">
+        <span>Brand: <strong>{{ brand_q }}</strong></span>
+        <a href="{{ url_for('seller_products', q=q, name=name_q, stock_status=stock_status, min_price=min_price, max_price=max_price) }}" class="bubble-remove" title="Remove filter">&times;</a>
+      </span>
+      {% endif %}
+
+      {% if name_q %}
+      <span class="filter-bubble" title="Name filter">
+        <span>Name: <strong>{{ name_q }}</strong></span>
+        <a href="{{ url_for('seller_products', q=q, brand=brand_q, stock_status=stock_status, min_price=min_price, max_price=max_price) }}" class="bubble-remove" title="Remove filter">&times;</a>
+      </span>
+      {% endif %}
+
+      {% if stock_status %}
+      <span class="filter-bubble" title="Stock status filter">
+        <span>Stock: <strong>{% if stock_status == 'in_stock' %}In Stock (10+){% elif stock_status == 'low_stock' %}Low Stock (<10){% elif stock_status == 'out_of_stock' %}Out of Stock{% else %}{{ stock_status }}{% endif %}</strong></span>
+        <a href="{{ url_for('seller_products', q=q, name=name_q, brand=brand_q, min_price=min_price, max_price=max_price) }}" class="bubble-remove" title="Remove filter">&times;</a>
+      </span>
+      {% endif %}
+
+      {% if min_price or max_price %}
+      <span class="filter-bubble" title="Price filter">
+        <span>Price: <strong>₹{{ min_price or '0' }} - ₹{{ max_price or 'Any' }}</strong></span>
+        <a href="{{ url_for('seller_products', q=q, name=name_q, brand=brand_q, stock_status=stock_status) }}" class="bubble-remove" title="Remove filter">&times;</a>
+      </span>
+      {% endif %}
+
+      {% if (q or name_q or brand_q or stock_status or min_price or max_price) %}
+      <a href="{{ url_for('seller_products') }}" class="clear-all-link" style="font-family: 'Manrope', sans-serif; font-size: 11px; font-weight: 800; color: #ef4444; text-decoration: underline; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 6px; transition: color 0.15s ease;" title="Clear all applied filters">Clear All</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Collapsible Filters Box (Minimized by default) -->
+  <div id="product-filter-panel-card" class="card" style="margin-bottom: 24px; padding: 20px; border-radius: 12px; display: none;">
+    <form method="get" action="{{ url_for('seller_products') }}" style="margin: 0;">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;">
+        <!-- Company / Brand Filter -->
+        <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+          <label class="form-label" for="filter_brand" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Company / Brand</label>
+          <input
+            list="brand_suggestions"
+            id="filter_brand"
+            name="brand"
+            value="{{ brand_q or '' }}"
+            class="form-input"
+            placeholder="e.g. Logitech, Dell"
+            style="width: 100%; box-sizing: border-box;"
+          />
+          <datalist id="brand_suggestions">
+            {% for b in available_brands %}
+            <option value="{{ b }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+
+        <!-- Specific Product Name -->
+        <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+          <label class="form-label" for="filter_name" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Product Name</label>
+          <input
+            type="text"
+            id="filter_name"
+            name="name"
+            value="{{ name_q or '' }}"
+            class="form-input"
+            placeholder="Filter specifically by name"
+            style="width: 100%; box-sizing: border-box;"
+          />
+        </div>
+
+        <!-- Stock Level -->
+        <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+          <label class="form-label" for="filter_stock_status" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Stock Level</label>
+          <select id="filter_stock_status" name="stock_status" class="form-input" style="width: 100%; box-sizing: border-box;">
+            <option value="">All Stock Levels</option>
+            <option value="in_stock" {% if stock_status == 'in_stock' %}selected{% endif %}>In Stock (10+ units)</option>
+            <option value="low_stock" {% if stock_status == 'low_stock' %}selected{% endif %}>Low Stock (<10 units)</option>
+            <option value="out_of_stock" {% if stock_status == 'out_of_stock' %}selected{% endif %}>Out of Stock (0 units)</option>
+          </select>
+        </div>
+
+        <!-- Min Price -->
+        <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+          <label class="form-label" for="filter_min_price" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Min Price (₹)</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            id="filter_min_price"
+            name="min_price"
+            value="{{ min_price or '' }}"
+            class="form-input"
+            placeholder="Min ₹"
+            style="width: 100%; box-sizing: border-box;"
+          />
+        </div>
+
+        <!-- Max Price -->
+        <div class="form-group" style="display: flex; flex-direction: column; margin-bottom: 0;">
+          <label class="form-label" for="filter_max_price" style="font-weight: 700; margin-bottom: 6px; font-size: 13px;">Max Price (₹)</label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            id="filter_max_price"
+            name="max_price"
+            value="{{ max_price or '' }}"
+            class="form-input"
+            placeholder="Max ₹"
+            style="width: 100%; box-sizing: border-box;"
+          />
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+        <a href="{{ url_for('seller_products', q=q) }}" class="btn btn-outline" style="height: 38px; padding: 0 16px; font-size: 13px;">Clear Filters</a>
+        <button type="submit" class="btn btn-primary" style="height: 38px; padding: 0 18px; font-size: 13px;">
+          <i class="fas fa-filter"></i> Apply Filters
+        </button>
+      </div>
+    </form>
+  </div>
+
   {% if products %}
   <form id="bulkDeleteForm" method="post" action="{{ url_for('bulk_delete_products') }}">
-    <div class="card">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Product Name</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Description</th>
-            <th class="actions-col">
-              <div class="actions-col-inner">
-                <label class="select-all-label" title="Select All Products">
+    <div class="card" style="padding: 16px;">
+      <!-- Desktop Table View -->
+      <div class="desktop-table-view">
+        <div class="overflow-x-auto" style="width: 100%; -webkit-overflow-scrolling: touch;">
+          <table class="table" style="min-width: 600px;">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Company / Brand</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th class="actions-col">
+                <div class="actions-col-inner">
+                  <label class="select-all-label" title="Select All Products">
+                    <input
+                      type="checkbox"
+                      id="selectAllCheckbox"
+                      class="product-checkbox"
+                    />
+                    <span class="select-all-text">Select All</span>
+                  </label>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr class="product-row" data-id="{{ product.id }}" data-view-url="{{ url_for('seller_product_detail', product_id=product.id, return_to=url_for('seller_products')) }}" title="Click to view details for {{ product.name }}">
+              <td>
+                <div class="product-name">
+                  <strong>{{ product.name }}</strong>
+                  <div style="font-size: 11px; color: #64748b; font-family: monospace; font-weight: 600;">{{ product.id }}</div>
+                </div>
+              </td>
+              <td class="brand-cell">
+                {% if product.brand %}
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-extrabold uppercase tracking-wide bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  {{ product.brand }}
+                </span>
+                {% else %}
+                <span class="text-slate-400 text-xs italic">—</span>
+                {% endif %}
+              </td>
+              <td style="font-weight: 700;">₹{{ "%.2f"|format(product.price) }}</td>
+              <td>
+                <div class="list-stock-bubble {{ 'low-stock' if product.stock < 10 else '' }}" id="listStockBubble-{{ product.id }}">
+                  <div class="flex items-baseline gap-0.5 select-none justify-center">
+                    <span class="list-stock-num" id="listStockVal-{{ product.id }}">{{ product.stock }}</span>
+                    <span class="list-stock-unit">U</span>
+                  </div>
+                </div>
+              </td>
+              <td class="actions-col">
+                <div class="actions-col-inner">
                   <input
                     type="checkbox"
-                    id="selectAllCheckbox"
-                    class="product-checkbox"
+                    name="product_ids"
+                    value="{{ product.id }}"
+                    class="product-checkbox row-select-checkbox"
+                    title="Select product {{ product.name }}"
                   />
-                  <span class="select-all-text">Select All</span>
-                </label>
+                  <a
+                    href="{{ url_for('seller_product_detail', product_id=product.id, edit='true', return_to=url_for('seller_products')) }}"
+                    class="modify-action-btn"
+                    title="Modify Product"
+                  >
+                    <i class="fas fa-edit modify-icon"></i>
+                    <span class="modify-text">Modify</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <!-- Mobile Grid View: Vertically lists products with no cut-off! -->
+      <div class="mobile-cards-grid">
+        {% for product in products %}
+        <div class="mobile-product-card product-row cursor-pointer" data-id="{{ product.id }}" data-view-url="{{ url_for('seller_product_detail', product_id=product.id, return_to=url_for('seller_products')) }}" title="Click to view details for {{ product.name }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; transition: all 0.2s ease;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
+            <div style="flex: 1; min-width: 0;">
+              <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap;">
+                <span style="font-size: 11px; font-family: monospace; font-weight: 700; color: #475569; background: #f1f5f9; padding: 1px 6px; border-radius: 4px; border: 1px solid #cbd5e1;">{{ product.id }}</span>
+                {% if product.brand %}
+                <span style="display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 800; text-transform: uppercase; background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc;">
+                  {{ product.brand }}
+                </span>
+                {% endif %}
               </div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for product in products %}
-          <tr class="product-row" data-id="{{ product.id }}">
-            <td>
-              <div class="product-name">
-                <strong>{{ product.name }}</strong>
-              </div>
-            </td>
-            <td>₹{{ "%.2f"|format(product.price) }}</td>
-            <td>
-              <span class="stock-badge {{ 'low-stock' if product.stock < 10 else '' }}">
-                {{ product.stock }} units
+              <h4 style="margin: 0; font-size: 15px; font-weight: 850; color: #0f172a; word-break: break-word; line-height: 1.35;">{{ product.name }}</h4>
+            </div>
+            <input
+              type="checkbox"
+              name="product_ids"
+              value="{{ product.id }}"
+              class="product-checkbox row-select-checkbox cursor-pointer"
+              title="Select product {{ product.name }}"
+              style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px;"
+              onclick="event.stopPropagation();"
+            />
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1.5px solid #f1f5f9; margin-top: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 16px; font-weight: 900; color: #000000;">₹{{ "%.2f"|format(product.price) }}</span>
+              <span style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000; background: {% if product.stock < 10 %}#fef3c7; color: #92400e;{% else %}#d1fae5; color: #065f46;{% endif %};">
+                {{ product.stock }} In Stock
               </span>
-            </td>
-            <td class="description-cell">{{ product.description }}</td>
-            <td class="actions-col">
-              <div class="actions-col-inner">
-                <input
-                  type="checkbox"
-                  name="product_ids"
-                  value="{{ product.id }}"
-                  class="product-checkbox row-select-checkbox"
-                  title="Select product {{ product.name }}"
-                />
-                <a
-                  href="{{ url_for('edit_product', product_id=product.id) }}"
-                  class="modify-action-btn"
-                  title="Modify Product"
-                >
-                  <i class="fas fa-edit modify-icon"></i>
-                  <span class="modify-text">Modify</span>
-                </a>
-              </div>
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+            </div>
+            <a
+              href="{{ url_for('seller_product_detail', product_id=product.id, edit='true', return_to=url_for('seller_products')) }}"
+              class="modify-action-btn"
+              title="Modify Product"
+              onclick="event.stopPropagation();"
+            >
+              <i class="fas fa-edit modify-icon"></i>
+              <span class="modify-text" style="display: inline-block;">Modify</span>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
     </div>
   </form>
 
@@ -342,6 +854,19 @@
         });
       }
 
+      // Row click navigation to product details
+      document.querySelectorAll('.product-row').forEach(row => {
+        row.addEventListener('click', function (e) {
+          if (e.target.closest('input, button, a, label, .actions-col')) {
+            return;
+          }
+          const viewUrl = this.getAttribute('data-view-url');
+          if (viewUrl) {
+            window.location.href = viewUrl;
+          }
+        });
+      });
+
       // Initial state
       updateSelectionState();
     })();
@@ -351,14 +876,164 @@
     <i class="fas fa-box empty-state-icon"></i>
     <h3 class="empty-state-title">No Products Found</h3>
     <p class="empty-state-description">
-      {% if q %} No products match "{{ q }}". Try a different search. {% else %}
-      Start by adding your first product to manage inventory. {% endif %}
+      {% if (q or name_q or brand_q or stock_status or min_price or max_price) %}
+      No products match your active search or filters. Try adjusting or clearing them.
+      {% else %}
+      Start by adding your first product to manage inventory.
+      {% endif %}
     </p>
-    <a href="{{ url_for('add_product') }}" class="btn btn-primary">
-      <i class="fas fa-plus"></i>
-      Add Product
-    </a>
+    <div style="display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 16px;">
+      {% if (q or name_q or brand_q or stock_status or min_price or max_price) %}
+      <a href="{{ url_for('seller_products') }}" class="btn btn-outline">
+        <i class="fas fa-times"></i> Clear Filters
+      </a>
+      {% endif %}
+      <a href="{{ url_for('add_product') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Product
+      </a>
+    </div>
   </div>
   {% endif %}
 </div>
+
+<script>
+  // Filter Panel Toggle
+  function toggleProductFilterPanel() {
+    const panel = document.getElementById('product-filter-panel-card');
+    const icon = document.getElementById('productFilterToggleIcon');
+    if (!panel) return;
+
+    const isHidden = panel.style.display === 'none' || panel.style.display === '';
+    if (isHidden) {
+      panel.style.display = 'block';
+      if (icon) icon.className = 'fas fa-chevron-up';
+      sessionStorage.setItem('product_filters_open', 'true');
+    } else {
+      panel.style.display = 'none';
+      if (icon) icon.className = 'fas fa-chevron-down';
+      sessionStorage.setItem('product_filters_open', 'false');
+    }
+  }
+
+  // Restore filter panel open state if user explicitly opened it or has active panel filters
+  document.addEventListener('DOMContentLoaded', function () {
+    const hasPanelFilters = {{ 'true' if (name_q or brand_q or stock_status or min_price or max_price) else 'false' }};
+    const wasOpen = sessionStorage.getItem('product_filters_open') === 'true';
+    if (hasPanelFilters || wasOpen) {
+      const panel = document.getElementById('product-filter-panel-card');
+      const icon = document.getElementById('productFilterToggleIcon');
+      if (panel) {
+        panel.style.display = 'block';
+        if (icon) icon.className = 'fas fa-chevron-up';
+      }
+    }
+  });
+
+  // Universal Expandable Search
+  function toggleProductSearch(e) {
+    if (e) e.preventDefault();
+    const container = document.getElementById('productSearchContainer');
+    if (!container) return;
+    const wrapper = container.querySelector('.search-bar-input-wrapper');
+    const input = container.querySelector('.header-search-input');
+    const closeBtn = container.querySelector('.header-search-close-btn');
+    const form = container.querySelector('form');
+
+    if (wrapper.classList.contains('is-collapsed')) {
+      wrapper.classList.remove('is-collapsed');
+      wrapper.classList.add('is-expanded');
+      input.style.display = 'block';
+      closeBtn.style.display = 'flex';
+      setTimeout(() => input.focus(), 120);
+    } else {
+      if (input && input.value.trim().length > 0) {
+        if (form) form.submit();
+      } else {
+        clearProductSearch(e);
+      }
+    }
+  }
+
+  function clearProductSearch(e) {
+    if (e) e.preventDefault();
+    const container = document.getElementById('productSearchContainer');
+    if (!container) return;
+    const wrapper = container.querySelector('.search-bar-input-wrapper');
+    const input = container.querySelector('.header-search-input');
+    const closeBtn = container.querySelector('.header-search-close-btn');
+
+    const hadQuery = "{{ q or '' }}".length > 0;
+    if (input) input.value = '';
+
+    if (hadQuery) {
+      window.location.href = "{{ url_for('seller_products', name=name_q, brand=brand_q, stock_status=stock_status, min_price=min_price, max_price=max_price) }}";
+      return;
+    }
+
+    wrapper.classList.remove('is-expanded');
+    wrapper.classList.add('is-collapsed');
+    if (input) input.style.display = 'none';
+    if (closeBtn) closeBtn.style.display = 'none';
+  }
+
+  function handleProductSearchKeydown(e) {
+    if (e.key === 'Escape') {
+      clearProductSearch(e);
+    }
+  }
+
+  // Adjust stock via +/- buttons in product table with fly animation
+  function adjustListStock(event, productId, delta, btn) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+    const bubble = document.getElementById('listStockBubble-' + productId);
+    const valSpan = document.getElementById('listStockVal-' + productId);
+    if (!bubble || !valSpan) return;
+
+    // Fly animation badge
+    const flyBadge = document.createElement('span');
+    flyBadge.className = 'stock-fly-badge ' + (delta > 0 ? 'stock-fly-up' : 'stock-fly-down');
+    flyBadge.textContent = (delta > 0 ? '+' : '') + delta;
+    bubble.appendChild(flyBadge);
+    setTimeout(() => {
+      flyBadge.remove();
+    }, 750);
+
+    if (btn) btn.disabled = true;
+
+    fetch(`/seller/products/update_stock/${encodeURIComponent(productId)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ delta: delta })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        valSpan.textContent = data.new_stock;
+        if (data.is_low_stock) {
+          bubble.classList.add('low-stock');
+        } else {
+          bubble.classList.remove('low-stock');
+        }
+      } else {
+        console.error('Stock update failed:', data.error);
+      }
+    })
+    .catch(err => console.error('Error updating stock:', err))
+    .finally(() => {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  window.toggleProductFilterPanel = toggleProductFilterPanel;
+  window.toggleProductSearch = toggleProductSearch;
+  window.clearProductSearch = clearProductSearch;
+  window.handleProductSearchKeydown = handleProductSearchKeydown;
+  window.adjustListStock = adjustListStock;
+</script>
 {% endblock %}

@@ -144,9 +144,14 @@
       <span class="sticker-badge px-3 py-1 text-xs font-bold uppercase tracking-wider bg-purple-300 text-black">Insights Center</span>
       <span class="text-on-surface-variant font-bold text-xs uppercase">• Real-time Financial Health</span>
     </div>
-    <h1 class="text-3xl md:text-4xl font-black text-on-surface tracking-tight uppercase" style="font-family: 'Manrope', sans-serif;">
-      Business Analytics & Reports
-    </h1>
+    <div class="flex items-center gap-3">
+      <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_dashboard') }}')" class="back-arrow-btn" title="Back to Dashboard">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <h1 class="text-3xl md:text-4xl font-black text-on-surface tracking-tight uppercase" style="font-family: 'Manrope', sans-serif; margin: 0;">
+        Business Analytics & Reports
+      </h1>
+    </div>
     <p class="text-on-surface-variant font-medium mt-1 text-sm">
       Analyze customer revenue streams, tracking paid versus outstanding balances and inventory velocities.
     </p>
@@ -280,54 +285,107 @@
       </div>
       
       <div class="table-container bg-white">
-        <div class="overflow-x-auto">
-          <table class="w-full border-collapse text-left text-sm text-black">
-            <thead>
-              <tr>
-                <th class="neo-th px-6 py-4">Customer</th>
-                <th class="neo-th px-6 py-4 text-center">Invoices</th>
-                <th class="neo-th px-6 py-4 text-right">Total Invoiced</th>
-                <th class="neo-th px-6 py-4 text-right">Amount Paid</th>
-                <th class="neo-th px-6 py-4 text-right text-rose-600">Balance Due</th>
-                <th class="neo-th px-6 py-4 text-center">Paid Rate</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              {% if customers_table %}
-                {% for c in customers_table %}
-                <tr class="neo-tr hover:bg-slate-50 transition-colors">
-                  <td class="neo-td px-6 py-4">
-                    <div class="font-bold text-black text-sm">{{ c.name }}</div>
-                    <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ c.email }}</div>
-                  </td>
-                  <td class="neo-td px-6 py-4 text-center text-slate-600">{{ c.invoices_count }}</td>
-                  <td class="neo-td px-6 py-4 text-right font-bold">₹{{ "%.2f"|format(c.total_spent) }}</td>
-                  <td class="neo-td px-6 py-4 text-right text-emerald-600 font-bold">₹{{ "%.2f"|format(c.total_paid) }}</td>
-                  <td class="neo-td px-6 py-4 text-right text-rose-600 font-bold">₹{{ "%.2f"|format(c.total_outstanding) }}</td>
-                  <td class="neo-td px-6 py-4 text-center">
-                    {% if c.total_spent > 0 %}
-                      {% if c.collection_rate == 100 %}
-                        <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-emerald-100 text-emerald-700 border-2 border-emerald-500 rounded-full">100% PAID</span>
-                      {% elif c.collection_rate >= 50 %}
-                        <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-yellow-100 text-yellow-700 border-2 border-yellow-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
-                      {% else %}
-                        <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-rose-100 text-rose-700 border-2 border-rose-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
-                      {% endif %}
-                    {% else %}
-                      <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-slate-100 text-slate-400 border border-slate-300 rounded-full">NO BILLS</span>
-                    {% endif %}
-                  </td>
-                </tr>
-                {% endfor %}
-              {% else %}
+        <!-- Desktop Table View -->
+        <div class="desktop-table-view">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm text-black">
+              <thead>
                 <tr>
-                  <td colspan="6" class="px-6 py-12 text-center text-slate-400 font-bold">
-                    No customers found or synced.
-                  </td>
+                  <th class="neo-th px-6 py-4">Customer</th>
+                  <th class="neo-th px-6 py-4 text-center">Invoices</th>
+                  <th class="neo-th px-6 py-4 text-right">Total Invoiced</th>
+                  <th class="neo-th px-6 py-4 text-right">Amount Paid</th>
+                  <th class="neo-th px-6 py-4 text-right text-rose-600">Balance Due</th>
+                  <th class="neo-th px-6 py-4 text-center">Paid Rate</th>
                 </tr>
-              {% endif %}
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                {% if customers_table %}
+                  {% for c in customers_table %}
+                  <tr class="neo-tr hover:bg-slate-50 transition-colors">
+                    <td class="neo-td px-6 py-4">
+                      <div class="font-bold text-black text-sm">{{ c.name }}</div>
+                      <div class="text-[11px] text-slate-400 font-medium mt-0.5">{{ c.email }}</div>
+                    </td>
+                    <td class="neo-td px-6 py-4 text-center text-slate-600">{{ c.invoices_count }}</td>
+                    <td class="neo-td px-6 py-4 text-right font-bold">₹{{ "%.2f"|format(c.total_spent) }}</td>
+                    <td class="neo-td px-6 py-4 text-right text-emerald-600 font-bold">₹{{ "%.2f"|format(c.total_paid) }}</td>
+                    <td class="neo-td px-6 py-4 text-right text-rose-600 font-bold">₹{{ "%.2f"|format(c.total_outstanding) }}</td>
+                    <td class="neo-td px-6 py-4 text-center">
+                      {% if c.total_spent > 0 %}
+                        {% if c.collection_rate == 100 %}
+                          <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-emerald-100 text-emerald-700 border-2 border-emerald-500 rounded-full">100% PAID</span>
+                        {% elif c.collection_rate >= 50 %}
+                          <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-yellow-100 text-yellow-700 border-2 border-yellow-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
+                        {% else %}
+                          <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-rose-100 text-rose-700 border-2 border-rose-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-slate-100 text-slate-400 border border-slate-300 rounded-full">NO BILLS</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-400 font-bold">
+                      No customers found or synced.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Grid View: Vertically lists customer receivable cards -->
+        <div class="mobile-cards-grid" style="padding: 16px;">
+          {% if customers_table %}
+            {% for c in customers_table %}
+            <div class="mobile-receivable-card" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px;">
+                <div>
+                  <div style="font-weight: 800; font-size: 15px; color: #000000;">{{ c.name }}</div>
+                  <div style="font-size: 11px; color: #64748b; font-weight: 500; margin-top: 2px;">{{ c.email }}</div>
+                </div>
+                <div>
+                  {% if c.total_spent > 0 %}
+                    {% if c.collection_rate == 100 %}
+                      <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-emerald-100 text-emerald-700 border-2 border-emerald-500 rounded-full">100% PAID</span>
+                    {% elif c.collection_rate >= 50 %}
+                      <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-yellow-100 text-yellow-700 border-2 border-yellow-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
+                    {% else %}
+                      <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-rose-100 text-rose-700 border-2 border-rose-500 rounded-full">{{ "%.0f"|format(c.collection_rate) }}% PAID</span>
+                    {% endif %}
+                  {% else %}
+                    <span class="inline-block px-2.5 py-0.5 text-[10px] font-black uppercase bg-slate-100 text-slate-400 border border-slate-300 rounded-full">NO BILLS</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Financial breakdown grid -->
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #f8fafc; border: 1.5px solid #000000; border-radius: 8px; padding: 10px 8px; text-align: center;">
+                <div>
+                  <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.3px;">Invoiced</div>
+                  <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 2px;">₹{{ "%.2f"|format(c.total_spent) }}</div>
+                  <div style="font-size: 10px; color: #94a3b8; font-weight: 600;">{{ c.invoices_count }} inv</div>
+                </div>
+                <div style="border-left: 1.5px solid #e2e8f0; border-right: 1.5px solid #e2e8f0;">
+                  <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #059669; letter-spacing: 0.3px;">Paid</div>
+                  <div style="font-size: 13px; font-weight: 800; color: #059669; margin-top: 2px;">₹{{ "%.2f"|format(c.total_paid) }}</div>
+                </div>
+                <div>
+                  <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: #e11d48; letter-spacing: 0.3px;">Due</div>
+                  <div style="font-size: 13px; font-weight: 900; color: #e11d48; margin-top: 2px;">₹{{ "%.2f"|format(c.total_outstanding) }}</div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="py-8 text-center text-slate-400 font-bold">
+              No customers found or synced.
+            </div>
+          {% endif %}
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}{{ customer.name }}'s Invoices - Khata{% endblock %}
 
@@ -10,70 +10,282 @@
 {% endblock %}
 
 {% block content %}
+<style>
+/* Clickable Invoice Row Hover Animation */
+.invoice-clickable-row {
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), 
+                background-color 0.15s ease !important;
+}
+
+.invoice-clickable-row:hover td {
+    background-color: #f8fafc !important;
+}
+
+.invoice-clickable-row:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -4px rgba(70, 72, 212, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+    position: relative;
+    z-index: 10;
+}
+
+.invoice-clickable-row:hover .invoice-id strong {
+    color: #4648d4;
+    transition: color 0.15s ease;
+}
+
+/* Status Badge Colors (muted pastel tones) */
+.status-badge.status-pending {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+}
+
+.status-badge.status-overdue {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+}
+
+.status-badge.status-paid {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+}
+
+.status-badge.status-cancelled {
+    background-color: #f1f5f9 !important;
+    color: #64748b !important;
+}
+
+/* Tightened columns to minimize white space between metadata */
+.customer-invoices-table {
+    table-layout: auto !important;
+    width: 100% !important;
+}
+
+.customer-invoices-table th,
+.customer-invoices-table td {
+    padding: 12px 14px !important;
+    vertical-align: middle !important;
+}
+
+.col-invoice-no {
+    width: 140px !important;
+    white-space: nowrap !important;
+}
+
+.col-date {
+    width: 125px !important;
+    white-space: nowrap !important;
+}
+
+.col-amount {
+    width: 115px !important;
+    white-space: nowrap !important;
+}
+
+.col-status {
+    width: 110px !important;
+    white-space: nowrap !important;
+}
+
+.col-ai-summary {
+    width: auto !important;
+    min-width: 260px !important;
+}
+
+/* AI Summary Column Styling */
+.ai-summary-wrapper {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap;
+}
+
+.ai-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 850 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    background-color: rgba(70, 72, 212, 0.1) !important;
+    color: #4648d4 !important;
+    border: 1.5px solid #4648d4 !important;
+    border-radius: 9999px !important;
+    padding: 2px 8px !important;
+    line-height: 1 !important;
+    flex-shrink: 0 !important;
+}
+
+.ai-summary-text {
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    line-height: 1.4 !important;
+}
+</style>
+
 <div class="dashboard">
-    <div class="section-header">
-        <h2 class="section-title">{{ customer.name }}'s Invoices</h2>
+    <div class="section-header" style="display: flex; align-items: center; gap: 10px;">
+        <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_customers') }}')" class="back-arrow-btn" title="Back to Customers">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h2 class="section-title" style="margin: 0;">{{ customer.name }}'s Invoices</h2>
     </div>
 
-    <div class="card">
+    <div class="card" style="margin-bottom: 20px;">
         <div class="customer-info">
-            <h3>Customer Information</h3>
-            <p><strong>Name:</strong> {{ customer.name }}</p>
-            <p><strong>Email:</strong> {{ customer.email }}</p>
-            <p><strong>Phone:</strong> {{ customer.phone }}</p>
-            <p><strong>Address:</strong> {{ customer.address }}</p>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid #e2e8f0;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div style="width: 44px; height: 44px; border-radius: 50%; background-color: #0f172a; color: #ffffff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2.5px solid #000000; box-shadow: 2px 2px 0px #000000;">
+                        {{ customer.name[:2]|upper }}
+                    </div>
+                    <div>
+                        <h3 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0; color: #0f172a; letter-spacing: -0.3px;">
+                            {{ customer.name }}
+                        </h3>
+                        <span style="font-size: 12px; font-family: monospace; font-weight: 700; color: #64748b;">ID: {{ customer.id }}</span>
+                    </div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                <div>
+                    <span style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748b; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Email</span>
+                    <span style="color: #0f172a; font-size: 14px; font-weight: 600;">{{ customer.email }}</span>
+                </div>
+                <div>
+                    <span style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748b; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Phone</span>
+                    <span style="color: #0f172a; font-size: 14px; font-weight: 600;">{{ customer.phone }}</span>
+                </div>
+                <div>
+                    <span style="font-size: 11px; text-transform: uppercase; font-weight: 800; color: #64748b; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Address</span>
+                    <span style="color: #0f172a; font-size: 14px; font-weight: 600;">{{ customer.address }}</span>
+                </div>
+            </div>
         </div>
     </div>
 
     {% if invoices %}
     <div class="card">
-        <h3>Invoice History</h3>
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Invoice No</th>
-                    <th>Date</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for invoice in invoices %}
-                <tr>
-                    <td>
-                        <div class="invoice-id">
-                            <strong>{{ invoice.id }}</strong>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; text-transform: uppercase; margin: 0; color: #1e293b;">
+                Invoice History ({{ invoices|length }})
+            </h3>
+            <span style="font-size: 12px; font-weight: 700; color: #64748b;">
+                Click any invoice row to view full details
+            </span>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="desktop-table-view">
+            <table class="table customer-invoices-table">
+                <thead>
+                    <tr>
+                        <th class="col-invoice-no">Invoice No</th>
+                        <th class="col-date">Date</th>
+                        <th class="col-amount">Amount</th>
+                        <th class="col-status">Status</th>
+                        <th class="col-ai-summary">
+                            <span style="display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fas fa-sparkles text-[#4648d4]"></i> AI Summary
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                    <tr class="invoice-clickable-row" data-view-url="{{ url_for('view_invoice', invoice_id=invoice.id) }}" title="Click to view invoice {{ invoice.id }}">
+                        <td class="col-invoice-no">
+                            <div class="invoice-id">
+                                <strong>{{ invoice.id }}</strong>
+                            </div>
+                        </td>
+                        <td class="col-date">
+                            <div class="date-info">
+                                <i class="fas fa-calendar" style="margin-right: 4px; color: #64748b;"></i>
+                                {{ invoice.date }}
+                            </div>
+                        </td>
+                        <td class="col-amount">
+                            <div class="amount-info" style="font-weight: 800;">
+                                ₹{{ "%.2f"|format(invoice.amount) }}
+                            </div>
+                        </td>
+                        <td class="col-status">
+                            <span class="status-badge status-{{ invoice.status }}">
+                                {{ invoice.status.title() }}
+                            </span>
+                        </td>
+                        <td class="col-ai-summary">
+                            <div class="ai-summary-wrapper">
+                                <span class="ai-badge">
+                                    <i class="fas fa-sparkles"></i> AI
+                                </span>
+                                <span class="ai-summary-text" title="{{ invoice.ai_summary }}">
+                                    {{ invoice.ai_summary }}
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Grid View: Vertically lists invoice history cards -->
+        <div class="mobile-cards-grid">
+            {% for invoice in invoices %}
+            <div class="mobile-customer-invoice-card invoice-clickable-row" data-view-url="{{ url_for('view_invoice', invoice_id=invoice.id) }}" title="Click to view invoice {{ invoice.id }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; cursor: pointer; transition: all 0.2s ease;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+                    <div>
+                        <div style="font-family: monospace; font-weight: 800; font-size: 15px; color: #0f172a;">{{ invoice.id }}</div>
+                        <div style="font-size: 12px; color: #64748b; font-weight: 600; margin-top: 2px;">
+                            <i class="fas fa-calendar" style="margin-right: 4px;"></i> {{ invoice.date }}
                         </div>
-                    </td>
-                    <td>
-                        <div class="date-info">
-                            <i class="fas fa-calendar"></i>
-                            {{ invoice.date }}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="amount-info">
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 850; font-size: 16px; color: #000000;">
                             ₹{{ "%.2f"|format(invoice.amount) }}
                         </div>
-                    </td>
-                    <td>
-                        <span class="status-badge status-{{ invoice.status }}">
+                        <span class="status-badge status-{{ invoice.status }}" style="display: inline-block; margin-top: 4px;">
                             {{ invoice.status.title() }}
                         </span>
-                    </td>
-                    <td>
-                        <div class="action-buttons">
-                            <a href="{{ url_for('view_invoice', invoice_id=invoice.id) }}" class="btn btn-outline btn-sm">
-                                <i class="fas fa-eye"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                    </div>
+                </div>
+                {% if invoice.ai_summary %}
+                <div style="background: #f8fafc; border: 1.5px solid #000000; border-radius: 8px; padding: 8px 10px; margin-top: 8px;">
+                    <div style="display: flex; align-items: flex-start; gap: 6px;">
+                        <span class="ai-badge" style="flex-shrink: 0; margin-top: 1px;">
+                            <i class="fas fa-sparkles"></i> AI
+                        </span>
+                        <span style="font-size: 12px; color: #334155; line-height: 1.4; font-weight: 600;">
+                            {{ invoice.ai_summary }}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
     </div>
+
+    <script>
+    (function() {
+        document.querySelectorAll('.invoice-clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (e.target.closest('input, button, a, label')) {
+                    return;
+                }
+                const viewUrl = this.getAttribute('data-view-url');
+                if (viewUrl) {
+                    window.location.href = viewUrl;
+                }
+            });
+        });
+    })();
+    </script>
     {% else %}
     <div class="empty-state">
         <i class="fas fa-file-invoice empty-state-icon"></i>

@@ -1,0 +1,2000 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - Product Details - Khata AI{% endblock %}
+
+{% block content %}
+<style>
+  /* Neo-Brutalist Layout Cards */
+  .product-detail-card {
+    background-color: #ffffff !important;
+    border: 2.5px solid #000000 !important;
+    border-radius: 16px !important;
+    box-shadow: 4px 4px 0px 0px #000000 !important;
+    padding: 24px !important;
+    margin-bottom: 24px !important;
+  }
+
+  /* --- 1. Top Section Header --- */
+  .detail-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid #000000;
+  }
+
+  .detail-header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .back-arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 2.5px solid #000000;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1e293b;
+    box-shadow: 2.5px 2.5px 0px #000000;
+    transition: all 0.15s ease;
+    text-decoration: none;
+    font-size: 15px;
+    flex-shrink: 0;
+    margin-right: 8px; /* Guaranteed physical spacing from title */
+  }
+
+  .back-arrow-btn:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4px 4px 0px #000000;
+    background: #f8fafc;
+    color: #4648d4;
+  }
+
+  .back-arrow-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #000000;
+  }
+
+  .detail-header-title {
+    margin: 0 !important;
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.3px !important;
+  }
+
+  /* --- 2. Hero Product Detail Card Layout --- */
+  .product-hero-layout {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Placeholder Product Photo Container */
+  .product-photo-box {
+    width: 220px;
+    height: 220px;
+    border: 2.5px solid #000000;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    box-shadow: 3px 3px 0px #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-right: 8px; /* Extra physical spacing to prevent any overlap */
+  }
+
+  .product-hero-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 0%;
+    min-width: 0;
+    gap: 32px;
+  }
+
+  .product-text-details {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .detail-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    background-color: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    line-height: 1;
+  }
+
+  .detail-product-name {
+    font-size: 28px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    font-family: 'Manrope', sans-serif !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.2 !important;
+    margin: 0 0 10px 0 !important;
+  }
+
+  /* Enhanced Price: Larger font size and heavier font weight */
+  .detail-product-price {
+    font-size: 38px !important;
+    font-weight: 900 !important;
+    color: #4648d4 !important;
+    font-family: 'Manrope', sans-serif !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.1 !important;
+    margin: 0 0 14px 0 !important;
+  }
+
+  .detail-desc-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    margin-bottom: 4px;
+  }
+
+  .detail-desc-text {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 580px;
+  }
+
+  /* --- 3. Perfectly Centered Stock Counter Section --- */
+  .product-stock-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+    align-self: center; /* Centered vertically in the hero card */
+    padding: 8px 16px;
+  }
+
+  .detail-stock-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Product Detail Stock Display Bubble */
+  .detail-stock-bubble {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+  }
+
+  .detail-stock-bubble:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+  }
+
+  /* Batch Details Card & Stepper Styles */
+  .batch-no-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #f1f5f9;
+    border: 1.5px solid #000000;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f172a;
+    box-shadow: 1.5px 1.5px 0px #000000;
+  }
+
+  .batch-distributor-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .batch-stock-stepper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: all 0.15s ease;
+  }
+
+  .batch-stock-stepper:hover {
+    background: #ffffff;
+    border-color: #94a3b8;
+  }
+
+  .batch-stock-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 1px 1px 0px #000000;
+    transition: all 0.12s ease;
+    padding: 0;
+    user-select: none;
+  }
+
+  .batch-stock-btn:hover {
+    background: #4648d4;
+    color: #ffffff;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0px #000000;
+  }
+
+  .batch-stock-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 0px 0px 0px #000000;
+  }
+
+  .batch-stock-btn:disabled,
+  .batch-stock-btn[disabled],
+  .batch-stock-btn.is-disabled {
+    opacity: 0.35 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .batch-stock-qty-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    min-width: 65px;
+    justify-content: center;
+  }
+
+  .batch-stock-num {
+    font-size: 16px;
+    font-weight: 900;
+    color: #0f172a;
+    font-family: 'Manrope', -apple-system, sans-serif;
+  }
+
+  .batch-stock-total {
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  .batch-action-btn {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 1.5px 1.5px 0px #000000;
+    transition: all 0.12s ease;
+    padding: 0;
+  }
+
+  .batch-action-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 2.5px 2.5px 0px #000000;
+  }
+
+  .batch-action-btn.btn-delete-batch:hover {
+    background: #dc2626;
+    color: #ffffff;
+  }
+
+  /* Customer Avatar & Cell Styles (Fixed layout without Tailwind) */
+  .customer-cell-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .customer-avatar-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #0f172a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid #000000;
+    box-shadow: 1.5px 1.5px 0px #000000;
+  }
+
+  .customer-info-box {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .customer-name-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+
+  .customer-id-text {
+    font-size: 11px;
+    color: #64748b;
+    font-family: monospace;
+    font-weight: 600;
+  }
+
+  .detail-stock-val-wrap {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .detail-stock-num {
+    font-size: 34px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    color: #0f172a !important;
+    font-family: 'Manrope', -apple-system, sans-serif !important;
+    text-align: center;
+  }
+
+  .detail-stock-unit {
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    color: #64748b !important;
+    margin-left: 3px !important;
+  }
+
+  /* Edit state container */
+  .product-edit-container {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .product-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+
+  .product-edit-container .form-group {
+    margin-bottom: 0;
+  }
+
+  .product-edit-container .form-label {
+    margin-bottom: 3px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .product-edit-container .form-input,
+  .product-edit-container .form-textarea {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  /* Batch row new animate */
+  @keyframes batchRowFadeIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-8px);
+      background-color: #e0e7ff;
+    }
+    60% {
+      opacity: 0.95;
+      background-color: #eef2ff;
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+      background-color: transparent;
+    }
+  }
+
+  .batch-row-new-animate {
+    animation: batchRowFadeIn 0.35s ease-out forwards;
+  }
+
+  @media (max-width: 900px) {
+    .product-hero-layout {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .product-hero-content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      width: 100%;
+    }
+    .product-stock-section {
+      align-self: flex-start;
+      padding: 0;
+    }
+    .product-edit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .detail-page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .detail-header-left {
+      width: 100%;
+    }
+    .product-photo-box {
+      width: 100%;
+      max-width: 220px;
+      height: 180px;
+      margin: 0 auto;
+    }
+    .detail-product-name {
+      font-size: clamp(20px, 5.5vw, 28px) !important;
+    }
+    .detail-product-price {
+      font-size: clamp(24px, 6.5vw, 32px) !important;
+    }
+    .product-detail-card {
+      padding: 16px !important;
+    }
+    .table {
+      min-width: 580px !important;
+    }
+  }
+
+  /* Fly badge animation */
+  @keyframes flyUpFade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0) scale(0.7);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-50%, -10px) scale(1.15);
+    }
+    75% {
+      opacity: 0.9;
+      transform: translate(-50%, -24px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -36px) scale(0.85);
+    }
+  }
+
+  @keyframes flyDownFade {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 0) scale(0.7);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(-50%, 10px) scale(1.15);
+    }
+    75% {
+      opacity: 0.9;
+      transform: translate(-50%, 24px) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, 36px) scale(0.85);
+    }
+  }
+
+  .stock-fly-badge {
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    font-family: 'Manrope', -apple-system, sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .stock-fly-up {
+    color: #16a34a;
+    top: -4px;
+    animation: flyUpFade 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .stock-fly-down {
+    color: #dc2626;
+    bottom: -4px;
+    animation: flyDownFade 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  .product-photo-badge {
+    position: absolute;
+    bottom: 10px;
+    background: #000000;
+    color: #ffffff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 9999px;
+  }
+
+  /* Interactive Hover Table Rows */
+  .clickable-detail-row {
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.15s ease !important;
+  }
+
+  .clickable-detail-row:hover td {
+    background-color: #f8fafc !important;
+  }
+
+  .clickable-detail-row:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px -4px rgba(70, 72, 212, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+    position: relative;
+    z-index: 10;
+  }
+
+  .clickable-detail-row:hover .row-primary-text {
+    color: #4648d4 !important;
+    transition: color 0.15s ease;
+  }
+
+  /* Status Badges */
+  .status-badge.status-pending {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+    border: 1px solid #fde68a !important;
+  }
+
+  .status-badge.status-overdue {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fecaca !important;
+  }
+
+  .status-badge.status-paid {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+    border: 1px solid #bbf7d0 !important;
+  }
+
+  /* Action Buttons & Header */
+  .detail-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border: 2.5px solid #000000;
+    border-radius: 12px;
+    box-shadow: 3px 3px 0px #000000;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.18s ease;
+    user-select: none;
+  }
+
+  .detail-action-btn:hover {
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0px #000000;
+  }
+
+  .detail-action-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1.5px 1.5px 0px #000000;
+  }
+
+  .btn-save-modified {
+    background: #4648d4;
+    color: #ffffff;
+    border-color: #000000;
+    animation: save-pulse 2s infinite ease-in-out;
+  }
+
+  @keyframes save-pulse {
+    0%, 100% { box-shadow: 3px 3px 0px #000000; }
+    50% { box-shadow: 5px 5px 0px #000000, 0 0 12px rgba(70, 72, 212, 0.4); }
+  }
+
+  /* Modal Dialog Backdrop & Card */
+  .comic-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .comic-modal-overlay.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .comic-modal-card {
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 16px;
+    box-shadow: 7px 7px 0px #000000;
+    width: 90%;
+    max-width: 520px;
+    padding: 24px;
+    transform: scale(0.95);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .comic-modal-overlay.is-active .comic-modal-card {
+    transform: scale(1);
+  }
+
+  .choice-card-option {
+    border: 2px solid #000000;
+    border-radius: 12px;
+    padding: 16px;
+    background: #f8fafc;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #000000;
+    transition: all 0.2s ease;
+  }
+
+  .choice-card-option:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px #000000;
+    background: #ffffff;
+    border-color: #4648d4;
+  }
+
+  /* Pagination Bar */
+  .card-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1.5px solid #e2e8f0;
+  }
+</style>
+
+<div class="dashboard">
+  <!-- Top Section Header -->
+  <div class="detail-page-header">
+    <div class="detail-header-left">
+      <a href="javascript:void(0)" onclick="handleGoBack(event)" class="back-arrow-btn" title="Back to Previous Screen">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <h2 class="detail-header-title" id="pageTitleDisplay">{{ product.id }}</h2>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="inline-flex items-center gap-3">
+      <button type="button" id="modifyProductBtn" onclick="toggleEditMode()" class="detail-action-btn bg-white text-slate-900" style="display: {% if is_edit %}none{% else %}inline-flex{% endif %};" title="Modify product details">
+        <i class="fas fa-edit text-indigo-600"></i>
+        <span id="modifyBtnText">Modify</span>
+      </button>
+
+      <button type="button" id="saveProductBtn" onclick="saveProductModifications()" class="detail-action-btn btn-save-modified" style="display: {% if is_edit %}inline-flex{% else %}none{% endif %};" title="Save changes">
+        <i class="fas fa-save"></i>
+        <span>Save Changes</span>
+      </button>
+
+      <button type="button" id="cancelEditBtn" onclick="cancelEditMode()" class="detail-action-btn bg-slate-100 text-slate-700" style="display: {% if is_edit %}inline-flex{% else %}none{% endif %};" title="Cancel modifications">
+        <i class="fas fa-times"></i>
+        <span>Cancel</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Form wrapper for inline edits -->
+  <form id="productEditForm" method="post" action="{{ url_for('seller_product_detail', product_id=product.id) }}">
+    <input type="hidden" name="save_mode" id="save_mode_input" value="update">
+    <input type="hidden" name="return_to" id="formReturnTo" value="">
+
+    <!-- Card 1: Top Product Details with Placeholder Photo -->
+    <div class="product-detail-card">
+      <div class="product-hero-layout">
+        <!-- Photo Placeholder Box -->
+        <div class="product-photo-box" title="Product Photo Preview">
+          <!-- Stylized Modern SVG Hardware/Product Placeholder Illustration -->
+          <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#4648d4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+            <circle cx="12" cy="10" r="3" fill="#e0e7ff"></circle>
+          </svg>
+          <div class="product-photo-badge">
+            <i class="fas fa-camera mr-1"></i> Placeholder Photo
+          </div>
+        </div>
+
+        <!-- View State: Middle Details + Right Stock Counter -->
+        <div class="product-hero-content" id="heroViewContainer" style="display: {% if is_edit %}none{% else %}flex{% endif %};">
+          <!-- Middle: Text Details -->
+          <div class="product-text-details" id="productViewMode">
+            <span class="detail-brand-badge" id="viewBrandBadge">
+              {{ product.brand or 'General' }}
+            </span>
+
+            <h1 class="detail-product-name" id="viewProductName">
+              {{ product.name }}
+            </h1>
+
+            <div class="detail-product-price" id="viewProductPrice">
+              ₹{{ "%.2f"|format(product.price) }}
+            </div>
+
+            <div class="detail-desc-label">
+              Description
+            </div>
+            <p class="detail-desc-text" id="viewProductDescription">
+              {{ product.description or 'No product description provided.' }}
+            </p>
+          </div>
+
+          <!-- Right: Perfectly Centered Stock Counter Display -->
+          <div class="product-stock-section" id="productStockWidgetWrapper">
+            <div class="detail-stock-label">
+              Total Stock
+            </div>
+            <div class="detail-stock-bubble" id="detailStockBubble">
+              <div class="detail-stock-val-wrap select-none">
+                <span class="detail-stock-num" id="detailStockValue">{{ product.stock }}</span>
+                <span class="detail-stock-unit">U</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit State (Hidden by default unless is_edit) -->
+        <div id="productEditMode" style="display: {% if is_edit %}block{% else %}none{% endif %};" class="product-edit-container">
+          <input type="hidden" id="inputStock" name="stock" value="{{ product.stock }}">
+
+          <div class="product-edit-grid">
+            <!-- Name -->
+            <div class="form-group mb-0">
+              <label class="form-label text-xs font-bold uppercase text-slate-600" for="inputName">Product Name *</label>
+              <input type="text" id="inputName" name="name" value="{{ product.name }}" class="form-input font-bold" required oninput="handleFieldChange()">
+            </div>
+
+            <!-- Brand / Company Dropdown (with all existing companies and custom entry) -->
+            <div class="form-group mb-0">
+              <label class="form-label text-xs font-bold uppercase text-slate-600" for="brandSelect">Company / Brand</label>
+              <select id="brandSelect" class="form-input text-xs font-bold" onchange="handleBrandSelectChange(this)" style="cursor: pointer;">
+                {% if not product.brand %}
+                <option value="" disabled selected>-- Select Company / Brand --</option>
+                {% endif %}
+                {% if existing_brands %}
+                  {% for b in existing_brands %}
+                  <option value="{{ b }}" {% if product.brand and product.brand|lower == b|lower %}selected{% endif %}>{{ b }}</option>
+                  {% endfor %}
+                {% endif %}
+                <option value="__CUSTOM_BRAND__" {% if product.brand and (product.brand|lower not in existing_brands|map('lower')) %}selected{% endif %}>+ Add New / Custom Company...</option>
+              </select>
+              <input type="text" id="inputBrand" name="brand" value="{{ product.brand or '' }}" placeholder="Type custom company / brand name" class="form-input text-xs mt-1" style="display: {% if product.brand and (product.brand|lower not in existing_brands|map('lower')) %}block{% else %}none{% endif %};" oninput="handleFieldChange()">
+            </div>
+
+            <!-- Price -->
+            <div class="form-group mb-0">
+              <label class="form-label text-xs font-bold uppercase text-slate-600" for="inputPrice">Price (₹) *</label>
+              <input type="number" step="0.01" min="0" id="inputPrice" name="price" value="{{ product.price }}" class="form-input font-bold text-indigo-700" required oninput="handleFieldChange()">
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group mb-0" style="margin-top: 8px;">
+            <label class="form-label text-xs font-bold uppercase text-slate-600" for="inputDescription">Description</label>
+            <textarea id="inputDescription" name="description" class="form-input form-textarea text-sm" rows="2" oninput="handleFieldChange()">{{ product.description }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Inward Inventory Batches & Lot Details -->
+    <div class="product-detail-card" id="productBatchCard">
+      <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+        <div class="flex items-center gap-2">
+          <i class="fas fa-boxes text-indigo-600 text-lg"></i>
+          <h3 class="font-extrabold text-base md:text-lg text-slate-900 uppercase tracking-tight">
+            Inward Inventory Batches & Lot Tracking
+          </h3>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300" id="batchCountBadge">
+            {{ batches|length }} Batches
+          </span>
+        </div>
+
+        <!-- Add Batch Button -->
+        <button type="button" id="addBatchBtnDetail" class="btn btn-primary btn-sm" onclick="addNewBatchRowDetail()" style="display: {% if is_edit %}inline-flex{% else %}none{% endif %}; font-size: 11.5px; height: 32px; padding: 0 12px;">
+          <i class="fas fa-plus mr-1"></i> Add Batch
+        </button>
+      </div>
+
+      <!-- 1. View Mode Batches Table (active when NOT editing; no special edit button) -->
+      <div id="batchesViewSection" style="display: {% if is_edit %}none{% else %}block{% endif %};">
+        {% if batches %}
+        <!-- Desktop Table View -->
+        <div class="desktop-table-view">
+          <div class="overflow-x-auto">
+            <table class="table w-full" style="min-width: 580px;">
+              <thead>
+                <tr>
+                  <th>Batch / Lot Code</th>
+                  <th>Distributor / Supplier</th>
+                  <th>Inward Receipt Date</th>
+                  <th>Stock Available / Total</th>
+                  <th style="text-align: right;">Adjust Batch Stock</th>
+                </tr>
+              </thead>
+              <tbody id="batchesTableBody">
+                {% for batch in batches %}
+                <tr id="batch-row-{{ batch.batch_id }}">
+                  <td>
+                    <span class="batch-no-pill" id="batch-pill-{{ batch.batch_id }}">
+                      {{ batch.batch_number }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="batch-distributor-text" id="batch-dist-{{ batch.batch_id }}">
+                      <span id="batch-dist-name-{{ batch.batch_id }}">{{ batch.distributor_name }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="text-xs font-bold text-slate-800" id="batch-date-{{ batch.batch_id }}">
+                      {{ batch.receipt_date.strftime('%d %b %Y') if batch.receipt_date else '—' }}
+                    </div>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                        <span id="batch-qty-{{ batch.batch_id }}" class="font-black text-slate-900 mr-1">{{ batch.remaining_qty }}</span> / <span id="batch-initial-{{ batch.batch_id }}">{{ batch.initial_qty }}</span> U
+                      </span>
+                    </div>
+                  </td>
+                  <td style="text-align: right;">
+                    <div class="batch-stock-stepper" id="batch-bubble-{{ batch.batch_id }}" data-initial="{{ batch.initial_qty }}">
+                      <button type="button" class="batch-stock-btn batch-minus-btn" id="batch-minus-{{ batch.batch_id }}" onclick="adjustBatchStock(event, '{{ batch.batch_id }}', -1, this)" title="Decrease Batch Stock" {% if batch.remaining_qty <= 0 %}disabled{% endif %}>
+                        <i class="fas fa-minus"></i>
+                      </button>
+                      <div class="batch-stock-qty-wrap select-none">
+                        <span class="batch-stock-num" id="batch-stepper-num-{{ batch.batch_id }}">{{ batch.remaining_qty }}</span>
+                        <span class="batch-stock-total">U</span>
+                      </div>
+                      <button type="button" class="batch-stock-btn batch-plus-btn" id="batch-plus-{{ batch.batch_id }}" onclick="adjustBatchStock(event, '{{ batch.batch_id }}', 1, this)" title="Increase Batch Stock" {% if batch.remaining_qty >= batch.initial_qty %}disabled{% endif %}>
+                        <i class="fas fa-plus"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mobile Grid View: Vertically lists batch cards -->
+        <div class="mobile-cards-grid">
+          {% for batch in batches %}
+          <div class="mobile-batch-card" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px;">
+              <div>
+                <span class="batch-no-pill" style="font-size: 11px;">
+                  {{ batch.batch_number }}
+                </span>
+                <div style="font-weight: 700; font-size: 14px; color: #0f172a; margin-top: 6px;">
+                  {{ batch.distributor_name }}
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                  <span class="batch-qty-val font-black text-slate-900 mr-1" data-batch-id="{{ batch.batch_id }}">{{ batch.remaining_qty }}</span> / <span class="batch-initial-val" data-batch-id="{{ batch.batch_id }}">{{ batch.initial_qty }}</span> U
+                </span>
+                <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-top: 4px;">
+                  <i class="fas fa-calendar-alt" style="margin-right: 3px;"></i>{{ batch.receipt_date.strftime('%d %b %Y') if batch.receipt_date else '—' }}
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1.5px solid #000000; border-radius: 8px; padding: 8px 12px; margin-top: 6px;">
+              <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #475569; letter-spacing: 0.3px;">
+                Adjust Stock
+              </span>
+              <div class="batch-stock-stepper batch-mobile-bubble" data-batch-id="{{ batch.batch_id }}" data-initial="{{ batch.initial_qty }}">
+                <button type="button" class="batch-stock-btn batch-minus-btn" onclick="adjustBatchStock(event, '{{ batch.batch_id }}', -1, this)" title="Decrease Batch Stock" {% if batch.remaining_qty <= 0 %}disabled{% endif %}>
+                  <i class="fas fa-minus"></i>
+                </button>
+                <div class="batch-stock-qty-wrap select-none">
+                  <span class="batch-stock-num batch-stepper-num-val" data-batch-id="{{ batch.batch_id }}">{{ batch.remaining_qty }}</span>
+                  <span class="batch-stock-total">U</span>
+                </div>
+                <button type="button" class="batch-stock-btn batch-plus-btn" onclick="adjustBatchStock(event, '{{ batch.batch_id }}', 1, this)" title="Increase Batch Stock" {% if batch.remaining_qty >= batch.initial_qty %}disabled{% endif %}>
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="py-8 text-center text-slate-400" id="batchesEmptyState">
+          <i class="fas fa-dolly-flatbed text-3xl mb-2 opacity-50 block"></i>
+          <p class="text-sm font-semibold">No inward inventory batches recorded for this product.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 2. Edit Mode Batches Table (active when Modify is clicked) -->
+      <div id="batchesEditSection" style="display: {% if is_edit %}block{% else %}none{% endif %};">
+        <div class="overflow-x-auto">
+          <table class="table w-full" style="min-width: 640px;">
+            <thead>
+              <tr>
+                <th style="width: 22%;">Batch / Lot Code *</th>
+                <th style="width: 28%;">Distributor / Supplier *</th>
+                <th style="width: 18%;">Inward Receipt Date</th>
+                <th style="width: 14%;">Initial Qty</th>
+                <th style="width: 14%;">Remaining Qty</th>
+                <th style="width: 4%; text-align: center;"></th>
+              </tr>
+            </thead>
+            <tbody id="batchesEditTableBody">
+              {% for batch in batches %}
+              <tr class="batch-edit-table-row" id="edit-row-{{ batch.batch_id }}">
+                <td>
+                  <input type="hidden" name="batch_id[]" value="{{ batch.batch_id }}">
+                  <input type="text" name="batch_number[]" value="{{ batch.batch_number }}" class="form-input text-xs font-bold" required oninput="handleFieldChange()">
+                </td>
+                <td>
+                  <input type="text" name="distributor_name[]" value="{{ batch.distributor_name }}" class="form-input text-xs" required oninput="handleFieldChange()">
+                </td>
+                <td>
+                  <input type="date" name="receipt_date[]" value="{{ batch.receipt_date.strftime('%Y-%m-%d') if batch.receipt_date else '' }}" class="form-input text-xs" oninput="handleFieldChange()">
+                </td>
+                <td>
+                  <input type="number" name="initial_qty[]" value="{{ batch.initial_qty }}" min="0" class="form-input text-xs font-bold batch-initial-input" required oninput="syncBatchMax(this); handleFieldChange();">
+                </td>
+                <td>
+                  <input type="number" name="remaining_qty[]" value="{{ batch.remaining_qty }}" min="0" max="{{ batch.initial_qty }}" class="form-input text-xs font-bold batch-rem-input-detail" required oninput="validateBatchRem(this); recalcDetailStock(); handleFieldChange();">
+                </td>
+                <td style="text-align: center; vertical-align: middle;">
+                  <button type="button" class="batch-action-btn btn-delete-batch" onclick="removeBatchRowDetail('{{ batch.batch_id }}')" title="Remove Batch">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1.5px dashed #cbd5e1; display: flex; justify-content: flex-start;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addNewBatchRowDetail()" style="font-size: 11.5px;">
+            <i class="fas fa-plus mr-1"></i> Add Another Batch
+          </button>
+        </div>
+        <div id="deletedBatchesContainerDetail"></div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Card 2: Customers Who Recently Bought -->
+  <div class="product-detail-card">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-users text-indigo-600 text-lg"></i>
+        <h3 class="font-extrabold text-base md:text-lg text-slate-900 uppercase tracking-tight">
+          Customers Who Recently Bought
+        </h3>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
+          {{ recent_customers|length }}
+        </span>
+      </div>
+
+      {% if recent_customers|length > 3 %}
+      <button type="button" id="customersToggleViewBtn" onclick="toggleCustomersPagination()" class="btn btn-outline btn-sm" style="font-size: 11.5px; height: 32px; padding: 0 12px;">
+        <i class="fas fa-list-ol mr-1"></i> <span id="customersToggleViewText">View More (10 per page)</span>
+      </button>
+      {% endif %}
+    </div>
+
+    {% if recent_customers %}
+    <!-- Desktop Table View -->
+    <div class="desktop-table-view">
+      <div class="overflow-x-auto">
+        <table class="table w-full" style="min-width: 620px;">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Contact Details</th>
+              <th>Last Purchased</th>
+              <th>Units Bought</th>
+              <th>Total Spent</th>
+            </tr>
+          </thead>
+          <tbody id="customersTableBody">
+            {% for customer in recent_customers %}
+            <tr class="clickable-detail-row customer-item-row" data-index="{{ loop.index0 }}" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view customer details & invoices">
+              <td>
+                <div class="customer-cell-wrap">
+                  <div class="customer-avatar-circle">
+                    {{ customer.name[:2]|upper }}
+                  </div>
+                  <div class="customer-info-box">
+                    <strong class="customer-name-title row-primary-text">{{ customer.name }}</strong>
+                    <span class="customer-id-text">{{ customer.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="text-xs">
+                  <div class="font-semibold text-slate-800">{{ customer.email }}</div>
+                  <div class="text-slate-500">{{ customer.phone or customer.address or '—' }}</div>
+                </div>
+              </td>
+              <td>
+                <div class="text-xs font-bold text-slate-800">
+                  {{ customer.last_purchase_date.strftime('%d %b %Y') if customer.last_purchase_date else '—' }}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  {{ customer.last_purchase_date.strftime('%I:%M %p') if customer.last_purchase_date else '' }}
+                </div>
+              </td>
+              <td>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                  {{ customer.total_qty }} units
+                </span>
+                <span class="text-[11px] text-slate-400 ml-1">in {{ customer.invoice_count }} inv</span>
+              </td>
+              <td>
+                <strong class="text-sm font-extrabold text-slate-900">
+                  ₹{{ "%.2f"|format(customer.total_spent or 0) }}
+                </strong>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Grid View: Vertically lists customer cards -->
+    <div class="mobile-cards-grid">
+      {% for customer in recent_customers %}
+      <div class="mobile-customer-card customer-item-card clickable-detail-row" data-index="{{ loop.index0 }}" data-view-url="{{ url_for('view_customer_invoices', customer_id=customer.id) }}" title="Click to view customer details & invoices" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; cursor: pointer; transition: all 0.2s ease;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px;">
+          <div class="customer-cell-wrap">
+            <div class="customer-avatar-circle">
+              {{ customer.name[:2]|upper }}
+            </div>
+            <div class="customer-info-box">
+              <strong class="customer-name-title row-primary-text">{{ customer.name }}</strong>
+              <span class="customer-id-text">{{ customer.id }}</span>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-weight: 850; font-size: 16px; color: #000000;">
+              ₹{{ "%.2f"|format(customer.total_spent or 0) }}
+            </div>
+            <div style="font-size: 11px; color: #64748b; font-weight: 600;">Total Spent</div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1.5px solid #000000; border-radius: 8px; padding: 8px 12px; font-size: 12px; margin-bottom: 8px;">
+          <div>
+            <span style="color: #64748b; font-weight: 600; margin-right: 4px;">Units:</span>
+            <span style="font-weight: 800; color: #0f172a;">{{ customer.total_qty }}</span>
+            <span style="color: #94a3b8; font-size: 11px; margin-left: 2px;">({{ customer.invoice_count }} inv)</span>
+          </div>
+          <div style="text-align: right;">
+            <span style="color: #64748b; font-weight: 600; margin-right: 4px;">Last:</span>
+            <span style="font-weight: 700; color: #0f172a;">{{ customer.last_purchase_date.strftime('%d %b %Y') if customer.last_purchase_date else '—' }}</span>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: #475569; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><i class="fas fa-envelope mr-1 text-slate-400"></i>{{ customer.email }}</span>
+          {% if customer.phone %}<span style="white-space: nowrap; font-weight: 600;"><i class="fas fa-phone mr-1 text-slate-400"></i>{{ customer.phone }}</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Customer Pagination Controls (Visible in 10-per-page mode) -->
+    <div id="customersPaginationBar" class="card-pagination" style="display: none;">
+      <button type="button" id="prevCustPageBtn" onclick="changeCustomerPage(-1)" class="btn btn-outline btn-sm">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span id="custPageIndicator" class="text-xs font-bold text-slate-600 font-mono">Page 1 of 1</span>
+      <button type="button" id="nextCustPageBtn" onclick="changeCustomerPage(1)" class="btn btn-outline btn-sm">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    {% else %}
+    <div class="py-8 text-center text-slate-400">
+      <i class="fas fa-user-clock text-3xl mb-2 opacity-50 block"></i>
+      <p class="text-sm font-semibold">No customers have purchased this product yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Card 3: Recently Bought in These Invoices -->
+  <div class="product-detail-card">
+    <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-200">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-file-invoice text-indigo-600 text-lg"></i>
+        <h3 class="font-extrabold text-base md:text-lg text-slate-900 uppercase tracking-tight">
+          Recently Bought in These Invoices
+        </h3>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300">
+          {{ recent_invoices|length }}
+        </span>
+      </div>
+
+      {% if recent_invoices|length > 3 %}
+      <button type="button" id="invoicesToggleViewBtn" onclick="toggleInvoicesPagination()" class="btn btn-outline btn-sm" style="font-size: 11.5px; height: 32px; padding: 0 12px;">
+        <i class="fas fa-list-ol mr-1"></i> <span id="invoicesToggleViewText">View More (10 per page)</span>
+      </button>
+      {% endif %}
+    </div>
+
+    {% if recent_invoices %}
+    <!-- Desktop Table View -->
+    <div class="desktop-table-view">
+      <div class="overflow-x-auto">
+        <table class="table w-full" style="min-width: 620px;">
+          <thead>
+            <tr>
+              <th>Invoice No</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Qty</th>
+              <th>Unit Price</th>
+              <th>Item Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesTableBody">
+            {% for inv in recent_invoices %}
+            <tr class="clickable-detail-row invoice-item-row" data-index="{{ loop.index0 }}" data-view-url="{{ url_for('view_invoice', invoice_id=inv.id) }}" title="Click to view invoice {{ inv.id }}">
+              <td>
+                <strong class="row-primary-text font-mono text-sm">{{ inv.id }}</strong>
+              </td>
+              <td>
+                <div class="text-xs font-bold text-slate-800">
+                  {{ inv.date.strftime('%d %b %Y') if inv.date else '—' }}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  {{ inv.date.strftime('%I:%M %p') if inv.date else '' }}
+                </div>
+              </td>
+              <td>
+                <div class="text-sm font-semibold text-slate-900">{{ inv.customer_name }}</div>
+                <div class="text-xs text-slate-400 font-mono">{{ inv.customer_id }}</div>
+              </td>
+              <td>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300">
+                  {{ inv.quantity }} units
+                </span>
+              </td>
+              <td class="text-xs font-semibold text-slate-700">
+                ₹{{ "%.2f"|format(inv.unit_price) }}
+              </td>
+              <td>
+                <strong class="text-sm font-extrabold text-slate-900">
+                  ₹{{ "%.2f"|format(inv.item_total) }}
+                </strong>
+              </td>
+              <td>
+                <span class="status-badge status-{{ inv.status|lower }} text-xs font-extrabold uppercase px-2.5 py-1 rounded-md">
+                  {{ inv.status }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Grid View: Vertically lists invoice cards -->
+    <div class="mobile-cards-grid">
+      {% for inv in recent_invoices %}
+      <div class="mobile-invoice-card invoice-item-card clickable-detail-row" data-index="{{ loop.index0 }}" data-view-url="{{ url_for('view_invoice', invoice_id=inv.id) }}" title="Click to view invoice {{ inv.id }}" style="background: #ffffff; border: 2px solid #000000; border-radius: 12px; padding: 14px; box-shadow: 2.5px 2.5px 0px #000000; cursor: pointer; transition: all 0.2s ease;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <strong class="row-primary-text font-mono" style="font-size: 15px;">{{ inv.id }}</strong>
+            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-top: 2px;">{{ inv.customer_name }}</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-weight: 850; font-size: 16px; color: #000000;">
+              ₹{{ "%.2f"|format(inv.item_total) }}
+            </div>
+            <span class="status-badge status-{{ inv.status|lower }} text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-md" style="display: inline-block; margin-top: 3px;">
+              {{ inv.status }}
+            </span>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1.5px solid #000000; border-radius: 8px; padding: 8px 12px; font-size: 12px;">
+          <div>
+            <span style="color: #64748b; font-weight: 600; margin-right: 4px;">Qty:</span>
+            <span style="font-weight: 800; color: #0f172a;">{{ inv.quantity }} units</span>
+            <span style="color: #64748b; font-size: 11px; margin-left: 4px;">@ ₹{{ "%.2f"|format(inv.unit_price) }}</span>
+          </div>
+          <div style="text-align: right; color: #64748b; font-weight: 600;">
+            <i class="fas fa-calendar-alt" style="margin-right: 3px;"></i>{{ inv.date.strftime('%d %b %Y') if inv.date else '—' }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Invoice Pagination Controls (Visible in 10-per-page mode) -->
+    <div id="invoicesPaginationBar" class="card-pagination" style="display: none;">
+      <button type="button" id="prevInvPageBtn" onclick="changeInvoicePage(-1)" class="btn btn-outline btn-sm">
+        <i class="fas fa-chevron-left"></i> Previous
+      </button>
+      <span id="invPageIndicator" class="text-xs font-bold text-slate-600 font-mono">Page 1 of 1</span>
+      <button type="button" id="nextInvPageBtn" onclick="changeInvoicePage(1)" class="btn btn-outline btn-sm">
+        Next <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    {% else %}
+    <div class="py-8 text-center text-slate-400">
+      <i class="fas fa-file-invoice text-3xl mb-2 opacity-50 block"></i>
+      <p class="text-sm font-semibold">This product has not been included in any invoices yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Modal: Leave Without Saving Prompt -->
+<div id="unsavedChangesModal" class="comic-modal-overlay">
+  <div class="comic-modal-card">
+    <div class="flex items-center justify-between mb-3 pb-2 border-b-2 border-black">
+      <h3 class="font-extrabold text-lg uppercase tracking-tight text-red-600 flex items-center gap-2">
+        <i class="fas fa-exclamation-triangle"></i> Unsaved Changes
+      </h3>
+      <button type="button" onclick="closeUnsavedModal()" class="text-slate-400 hover:text-black font-extrabold text-lg cursor-pointer">&times;</button>
+    </div>
+
+    <p class="text-slate-700 text-sm mb-6 leading-relaxed">
+      You have unsaved changes to <strong>{{ product.name }}</strong>. If you leave now, your modifications will be lost. Would you like to save them before leaving?
+    </p>
+
+    <div class="flex flex-col sm:flex-row justify-end gap-2">
+      <button type="button" onclick="closeUnsavedModal()" class="btn btn-outline btn-sm">
+        Keep Editing
+      </button>
+      <button type="button" onclick="discardAndProceed()" class="btn btn-danger btn-sm">
+        Discard & Leave
+      </button>
+      <button type="button" onclick="saveAndProceed()" class="btn btn-primary btn-sm">
+        Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // Original snapshot values for dirty checking
+  const originalValues = {
+    name: {{ product.name|tojson }},
+    brand: {{ (product.brand or '')|tojson }},
+    price: {{ ("%.2f"|format(product.price))|tojson }},
+    stock: {{ product.stock|tojson }},
+    description: {{ (product.description or '')|tojson }}
+  };
+
+  let isEditing = {{ 'true' if is_edit else 'false' }};
+  let hasUnsavedChanges = false;
+  let pendingNavigationUrl = null;
+
+  // Toggle Edit Mode
+  function toggleEditMode() {
+    isEditing = true;
+    document.getElementById('heroViewContainer').style.display = 'none';
+    document.getElementById('productEditMode').style.display = 'block';
+    const viewSec = document.getElementById('batchesViewSection');
+    const editSec = document.getElementById('batchesEditSection');
+    const addBtn = document.getElementById('addBatchBtnDetail');
+    if (viewSec) viewSec.style.display = 'none';
+    if (editSec) editSec.style.display = 'block';
+    if (addBtn) addBtn.style.display = 'inline-flex';
+
+    document.getElementById('modifyProductBtn').style.display = 'none';
+    document.getElementById('saveProductBtn').style.display = 'inline-flex';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+    document.getElementById('inputName').focus();
+  }
+
+  function cancelEditMode() {
+    if (hasUnsavedChanges) {
+      if (!confirm('You have unsaved changes. Discard them?')) {
+        return;
+      }
+    }
+    // Revert input values
+    document.getElementById('inputName').value = originalValues.name;
+    document.getElementById('inputBrand').value = originalValues.brand;
+    document.getElementById('inputPrice').value = originalValues.price;
+    document.getElementById('inputStock').value = originalValues.stock;
+    document.getElementById('inputDescription').value = originalValues.description;
+
+    hasUnsavedChanges = false;
+    isEditing = false;
+
+    document.getElementById('heroViewContainer').style.display = 'flex';
+    document.getElementById('productEditMode').style.display = 'none';
+    const viewSec = document.getElementById('batchesViewSection');
+    const editSec = document.getElementById('batchesEditSection');
+    const addBtn = document.getElementById('addBatchBtnDetail');
+    if (viewSec) viewSec.style.display = 'block';
+    if (editSec) editSec.style.display = 'none';
+    if (addBtn) addBtn.style.display = 'none';
+
+    document.getElementById('modifyProductBtn').style.display = 'inline-flex';
+    document.getElementById('saveProductBtn').style.display = 'none';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+  }
+
+  // Real-time Dirty Check
+  function handleFieldChange() {
+    hasUnsavedChanges = true;
+    const saveBtn = document.getElementById('saveProductBtn');
+    if (saveBtn) {
+      saveBtn.classList.add('btn-save-modified');
+    }
+  }
+
+  // Handle Brand Dropdown changes (existing companies or custom brand)
+  function handleBrandSelectChange(sel) {
+    const customInp = document.getElementById('inputBrand');
+    if (!customInp) return;
+    if (sel.value === '__CUSTOM_BRAND__') {
+      customInp.style.display = 'block';
+      customInp.value = '';
+      customInp.focus();
+    } else {
+      customInp.style.display = 'none';
+      customInp.value = sel.value;
+    }
+    handleFieldChange();
+  }
+
+  // Direct save of modified product (no copy option - always save original product)
+  function saveProductModifications() {
+    const form = document.getElementById('productEditForm');
+    if (!form) return;
+    if (form.reportValidity && !form.reportValidity()) {
+      return;
+    }
+    const sel = document.getElementById('brandSelect');
+    const customInp = document.getElementById('inputBrand');
+    if (sel && customInp) {
+      if (sel.value !== '__CUSTOM_BRAND__' && sel.value !== '') {
+        customInp.value = sel.value;
+      }
+    }
+    document.getElementById('save_mode_input').value = 'update';
+    hasUnsavedChanges = false; // Disarm warning
+    form.submit();
+  }
+
+  // Unsaved Changes Navigation Guard
+  function closeUnsavedModal() {
+    const modal = document.getElementById('unsavedChangesModal');
+    if (modal) modal.classList.remove('is-active');
+    pendingNavigationUrl = null;
+  }
+
+  function discardAndProceed() {
+    hasUnsavedChanges = false;
+    closeUnsavedModal();
+    if (pendingNavigationUrl === '__BACK__') {
+      executeGoBack();
+    } else if (pendingNavigationUrl) {
+      window.location.href = pendingNavigationUrl;
+    }
+  }
+
+  const currentProdId = "{{ product.id }}";
+
+  function isSafePreviousUrl(urlStr) {
+    if (!urlStr || typeof urlStr !== 'string') return false;
+    try {
+      const url = new URL(urlStr, window.location.origin);
+      if (url.origin !== window.location.origin) return false;
+      // Disallow self-referential product detail / edit URLs for this product
+      if (url.pathname.includes('/seller/products/' + currentProdId)) return false;
+      // Disallow auth endpoints
+      if (url.pathname.includes('/login') || url.pathname.includes('/logout')) return false;
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // Initialize and persist origin page across reloads/edits
+  (function initReturnUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnToParam = urlParams.get('return_to');
+    if (returnToParam && isSafePreviousUrl(returnToParam)) {
+      sessionStorage.setItem('productReturnUrl_' + currentProdId, returnToParam);
+      return;
+    }
+
+    if (document.referrer && isSafePreviousUrl(document.referrer)) {
+      sessionStorage.setItem('productReturnUrl_' + currentProdId, document.referrer);
+    }
+  })();
+
+  function getBackDestination() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnToParam = urlParams.get('return_to');
+    if (returnToParam && isSafePreviousUrl(returnToParam)) {
+      return returnToParam;
+    }
+
+    const savedUrl = sessionStorage.getItem('productReturnUrl_' + currentProdId);
+    if (savedUrl && isSafePreviousUrl(savedUrl)) {
+      return savedUrl;
+    }
+
+    if (document.referrer && isSafePreviousUrl(document.referrer)) {
+      return document.referrer;
+    }
+
+    return "{{ url_for('seller_products') }}";
+  }
+
+  function saveAndProceed() {
+    closeUnsavedModal();
+    const dest = getBackDestination();
+    const retInput = document.getElementById('formReturnTo');
+    if (retInput) {
+      retInput.value = dest;
+    }
+    saveProductModifications();
+  }
+
+  // Smart Back Navigation (returns to invoice or wherever user came from)
+  function executeGoBack() {
+    const dest = getBackDestination();
+    if (window.smartGoBack) {
+      window.smartGoBack(dest || "{{ url_for('seller_products') }}");
+    } else {
+      window.location.href = dest || "{{ url_for('seller_products') }}";
+    }
+  }
+
+  function handleGoBack(e) {
+    if (e) e.preventDefault();
+    if (hasUnsavedChanges) {
+      pendingNavigationUrl = '__BACK__';
+      document.getElementById('unsavedChangesModal').classList.add('is-active');
+      return;
+    }
+    executeGoBack();
+  }
+
+  // Intercept links if unsaved changes exist
+  document.addEventListener('click', function(e) {
+    if (!hasUnsavedChanges) return;
+    const link = e.target.closest('a');
+    if (link && link.href && !link.href.startsWith('javascript:') && !link.target && !link.hasAttribute('download')) {
+      e.preventDefault();
+      pendingNavigationUrl = link.href;
+      document.getElementById('unsavedChangesModal').classList.add('is-active');
+    }
+  });
+
+  // Browser reload / tab close guard
+  window.addEventListener('beforeunload', function(e) {
+    if (hasUnsavedChanges) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // -----------------------------------------------------------------
+  // Customers Pagination (3 default -> 10 per page on View More)
+  // -----------------------------------------------------------------
+  const customerRows = Array.from(document.querySelectorAll('.desktop-table-view .customer-item-row'));
+  const customerCards = Array.from(document.querySelectorAll('.mobile-cards-grid .customer-item-card'));
+  let custViewMode = 'default'; // 'default' (3) or 'paged' (10 per page)
+  let custCurrentPage = 1;
+  const custPageSize = 10;
+
+  function renderCustomers() {
+    if (customerRows.length === 0 && customerCards.length === 0) return;
+    if (custViewMode === 'default') {
+      customerRows.forEach((row, i) => {
+        row.style.display = i < 3 ? '' : 'none';
+      });
+      customerCards.forEach((card, i) => {
+        card.style.display = i < 3 ? '' : 'none';
+      });
+      const custPaginationBar = document.getElementById('customersPaginationBar');
+      if (custPaginationBar) custPaginationBar.style.display = 'none';
+      const toggleText = document.getElementById('customersToggleViewText');
+      if (toggleText) toggleText.textContent = 'View More (10 per page)';
+    } else {
+      const count = Math.max(customerRows.length, customerCards.length);
+      const totalPages = Math.ceil(count / custPageSize);
+      const start = (custCurrentPage - 1) * custPageSize;
+      const end = start + custPageSize;
+
+      customerRows.forEach((row, i) => {
+        row.style.display = (i >= start && i < end) ? '' : 'none';
+      });
+      customerCards.forEach((card, i) => {
+        card.style.display = (i >= start && i < end) ? '' : 'none';
+      });
+
+      const custPaginationBar = document.getElementById('customersPaginationBar');
+      if (custPaginationBar) custPaginationBar.style.display = totalPages > 1 ? 'flex' : 'none';
+      const custIndicator = document.getElementById('custPageIndicator');
+      if (custIndicator) custIndicator.textContent = `Page ${custCurrentPage} of ${totalPages}`;
+      const prevBtn = document.getElementById('prevCustPageBtn');
+      if (prevBtn) prevBtn.disabled = custCurrentPage <= 1;
+      const nextBtn = document.getElementById('nextCustPageBtn');
+      if (nextBtn) nextBtn.disabled = custCurrentPage >= totalPages;
+
+      const toggleText = document.getElementById('customersToggleViewText');
+      if (toggleText) toggleText.textContent = 'Show Fewer (Top 3)';
+    }
+  }
+
+  function toggleCustomersPagination() {
+    if (custViewMode === 'default') {
+      custViewMode = 'paged';
+      custCurrentPage = 1;
+    } else {
+      custViewMode = 'default';
+    }
+    renderCustomers();
+  }
+
+  function changeCustomerPage(delta) {
+    const count = Math.max(customerRows.length, customerCards.length);
+    const totalPages = Math.ceil(count / custPageSize);
+    custCurrentPage = Math.max(1, Math.min(custCurrentPage + delta, totalPages));
+    renderCustomers();
+  }
+
+  // -----------------------------------------------------------------
+  // Invoices Pagination (3 default -> 10 per page on View More)
+  // -----------------------------------------------------------------
+  const invoiceRows = Array.from(document.querySelectorAll('.desktop-table-view .invoice-item-row'));
+  const invoiceCards = Array.from(document.querySelectorAll('.mobile-cards-grid .invoice-item-card'));
+  let invViewMode = 'default'; // 'default' (3) or 'paged' (10 per page)
+  let invCurrentPage = 1;
+  const invPageSize = 10;
+
+  function renderInvoices() {
+    if (invoiceRows.length === 0 && invoiceCards.length === 0) return;
+    if (invViewMode === 'default') {
+      invoiceRows.forEach((row, i) => {
+        row.style.display = i < 3 ? '' : 'none';
+      });
+      invoiceCards.forEach((card, i) => {
+        card.style.display = i < 3 ? '' : 'none';
+      });
+      const invPaginationBar = document.getElementById('invoicesPaginationBar');
+      if (invPaginationBar) invPaginationBar.style.display = 'none';
+      const toggleText = document.getElementById('invoicesToggleViewText');
+      if (toggleText) toggleText.textContent = 'View More (10 per page)';
+    } else {
+      const count = Math.max(invoiceRows.length, invoiceCards.length);
+      const totalPages = Math.ceil(count / invPageSize);
+      const start = (invCurrentPage - 1) * invPageSize;
+      const end = start + invPageSize;
+
+      invoiceRows.forEach((row, i) => {
+        row.style.display = (i >= start && i < end) ? '' : 'none';
+      });
+      invoiceCards.forEach((card, i) => {
+        card.style.display = (i >= start && i < end) ? '' : 'none';
+      });
+
+      const invPaginationBar = document.getElementById('invoicesPaginationBar');
+      if (invPaginationBar) invPaginationBar.style.display = totalPages > 1 ? 'flex' : 'none';
+      const invIndicator = document.getElementById('invPageIndicator');
+      if (invIndicator) invIndicator.textContent = `Page ${invCurrentPage} of ${totalPages}`;
+      const prevBtn = document.getElementById('prevInvPageBtn');
+      if (prevBtn) prevBtn.disabled = invCurrentPage <= 1;
+      const nextBtn = document.getElementById('nextInvPageBtn');
+      if (nextBtn) nextBtn.disabled = invCurrentPage >= totalPages;
+
+      const toggleText = document.getElementById('invoicesToggleViewText');
+      if (toggleText) toggleText.textContent = 'Show Fewer (Top 3)';
+    }
+  }
+
+  function toggleInvoicesPagination() {
+    if (invViewMode === 'default') {
+      invViewMode = 'paged';
+      invCurrentPage = 1;
+    } else {
+      invViewMode = 'default';
+    }
+    renderInvoices();
+  }
+
+  function changeInvoicePage(delta) {
+    const count = Math.max(invoiceRows.length, invoiceCards.length);
+    const totalPages = Math.ceil(count / invPageSize);
+    invCurrentPage = Math.max(1, Math.min(invCurrentPage + delta, totalPages));
+    renderInvoices();
+  }
+
+  // Clickable Row Navigation
+  document.querySelectorAll('.clickable-detail-row').forEach(row => {
+    row.addEventListener('click', function(e) {
+      if (e.target.closest('input, button, a, label')) return;
+      const viewUrl = this.getAttribute('data-view-url');
+      if (viewUrl) {
+        if (hasUnsavedChanges) {
+          pendingNavigationUrl = viewUrl;
+          document.getElementById('unsavedChangesModal').classList.add('is-active');
+        } else {
+          window.location.href = viewUrl;
+        }
+      }
+    });
+  });
+
+  // Stepper stock update with fly-up / fly-down animation
+  function updateStockDetail(delta) {
+    const bubble = document.getElementById('detailStockBubble');
+    const valSpan = document.getElementById('detailStockValue');
+    const inputStock = document.getElementById('inputStock');
+    const productId = {{ product.id|tojson }};
+
+    if (!bubble || !valSpan) return;
+
+    // Fly animation badge
+    const flyBadge = document.createElement('span');
+    flyBadge.className = 'stock-fly-badge ' + (delta > 0 ? 'stock-fly-up' : 'stock-fly-down');
+    flyBadge.textContent = (delta > 0 ? '+' : '') + delta;
+    bubble.appendChild(flyBadge);
+    setTimeout(() => {
+      flyBadge.remove();
+    }, 750);
+
+    fetch(`/seller/products/update_stock/${encodeURIComponent(productId)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ delta: delta })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        valSpan.textContent = data.new_stock;
+        originalValues.stock = data.new_stock;
+        if (inputStock) {
+          inputStock.value = data.new_stock;
+        }
+      } else {
+        console.error('Stock update failed:', data.error);
+      }
+    })
+    .catch(err => console.error('Error updating stock:', err));
+  }
+
+  // Batch stock adjustment with fly-up / fly-down animation and total stock sync
+  function adjustBatchStock(e, batchId, delta, btn) {
+    if (e) e.stopPropagation();
+    const bubble = btn ? btn.closest('.batch-stock-stepper') : document.getElementById('batch-bubble-' + batchId);
+    const stepperNum = document.getElementById('batch-stepper-num-' + batchId) || document.querySelector(`.batch-stepper-num-val[data-batch-id="${batchId}"]`);
+    const tableQty = document.getElementById('batch-qty-' + batchId);
+    const tableInitial = document.getElementById('batch-initial-' + batchId) || document.querySelector(`.batch-initial-val[data-batch-id="${batchId}"]`);
+    const heroStockVal = document.getElementById('detailStockValue');
+    const inputStock = document.getElementById('inputStock');
+    const minusBtn = document.getElementById('batch-minus-' + batchId) || (bubble ? bubble.querySelector('.batch-minus-btn') : null);
+    const plusBtn = document.getElementById('batch-plus-' + batchId) || (bubble ? bubble.querySelector('.batch-plus-btn') : null);
+
+    const currentQty = parseInt(stepperNum ? stepperNum.textContent : '0') || 0;
+    const initialQty = parseInt(tableInitial ? tableInitial.textContent : (bubble?.dataset.initial || '999999')) || 0;
+
+    // Check bounds: cannot decrease below 0 or increase beyond initial stock
+    if (delta < 0 && currentQty <= 0) {
+      if (minusBtn) minusBtn.disabled = true;
+      return;
+    }
+    if (delta > 0 && currentQty >= initialQty) {
+      if (plusBtn) plusBtn.disabled = true;
+      return;
+    }
+
+    // Fly animation badge
+    if (bubble) {
+      const flyBadge = document.createElement('span');
+      flyBadge.className = 'stock-fly-badge ' + (delta > 0 ? 'stock-fly-up' : 'stock-fly-down');
+      flyBadge.textContent = (delta > 0 ? '+' : '') + delta;
+      bubble.appendChild(flyBadge);
+      setTimeout(() => {
+        flyBadge.remove();
+      }, 750);
+    }
+
+    fetch(`/seller/products/batch/update_stock/${encodeURIComponent(batchId)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ delta: delta })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        const remQty = data.remaining_qty;
+        const maxQty = data.initial_qty !== undefined ? data.initial_qty : initialQty;
+
+        // Sync both desktop and mobile stepper values
+        document.querySelectorAll(`[id="batch-stepper-num-${batchId}"], .batch-stepper-num-val[data-batch-id="${batchId}"]`).forEach(el => el.textContent = remQty);
+        document.querySelectorAll(`[id="batch-qty-${batchId}"], .batch-qty-val[data-batch-id="${batchId}"]`).forEach(el => el.textContent = remQty);
+        if (heroStockVal) heroStockVal.textContent = data.total_stock;
+        originalValues.stock = data.total_stock;
+        if (inputStock) {
+          inputStock.value = data.total_stock;
+        }
+
+        // Grey out buttons if trying to go above initial stock or below 0 on both desktop and mobile
+        document.querySelectorAll(`[id="batch-minus-${batchId}"], .batch-mobile-bubble[data-batch-id="${batchId}"] .batch-minus-btn`).forEach(b => {
+          b.disabled = (remQty <= 0);
+        });
+        document.querySelectorAll(`[id="batch-plus-${batchId}"], .batch-mobile-bubble[data-batch-id="${batchId}"] .batch-plus-btn`).forEach(b => {
+          b.disabled = (remQty >= maxQty);
+        });
+      } else {
+        console.error('Batch stock update failed:', data.error);
+        alert(data.error || 'Failed to update batch stock');
+      }
+    })
+    .catch(err => console.error('Error updating batch stock:', err));
+  }
+
+  // Inline Batch Management (for unified Modify mode)
+  let newBatchCounterDetail = 1;
+  function addNewBatchRowDetail() {
+    if (!isEditing) {
+      toggleEditMode();
+    }
+    const viewSec = document.getElementById('batchesViewSection');
+    const editSec = document.getElementById('batchesEditSection');
+    if (viewSec) viewSec.style.display = 'none';
+    if (editSec) editSec.style.display = 'block';
+
+    const tbody = document.getElementById('batchesEditTableBody');
+    if (!tbody) return;
+    const newId = 'NEW_' + newBatchCounterDetail++;
+    const today = new Date().toISOString().split('T')[0];
+    const rowCount = document.querySelectorAll('.batch-edit-table-row').length + 1;
+    const defaultBatchNum = 'LOT-{{ product.id }}-B' + rowCount;
+
+    const tr = document.createElement('tr');
+    tr.className = 'batch-edit-table-row batch-row-new-animate';
+    tr.id = 'edit-row-' + newId;
+    tr.innerHTML = `
+      <td>
+        <input type="hidden" name="batch_id[]" value="${newId}">
+        <input type="text" name="batch_number[]" value="${defaultBatchNum}" class="form-input text-xs font-bold" required oninput="handleFieldChange()">
+      </td>
+      <td>
+        <input type="text" name="distributor_name[]" placeholder="Enter distributor name" class="form-input text-xs" required oninput="handleFieldChange()">
+      </td>
+      <td>
+        <input type="date" name="receipt_date[]" value="${today}" class="form-input text-xs" oninput="handleFieldChange()">
+      </td>
+      <td>
+        <input type="number" name="initial_qty[]" value="50" min="0" class="form-input text-xs font-bold batch-initial-input" required oninput="syncBatchMax(this); handleFieldChange();">
+      </td>
+      <td>
+        <input type="number" name="remaining_qty[]" value="50" min="0" max="50" class="form-input text-xs font-bold batch-rem-input-detail" required oninput="validateBatchRem(this); recalcDetailStock(); handleFieldChange();">
+      </td>
+      <td style="text-align: center; vertical-align: middle;">
+        <button type="button" class="batch-action-btn btn-delete-batch" onclick="removeBatchRowDetail('${newId}')" title="Remove Batch">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+
+    // Update batch count badge
+    const countBadge = document.getElementById('batchCountBadge');
+    if (countBadge) {
+      const totalRows = document.querySelectorAll('.batch-edit-table-row').length;
+      countBadge.textContent = `${totalRows} Batches`;
+    }
+
+    recalcDetailStock();
+    handleFieldChange();
+
+    // Focus the distributor input on the new row
+    setTimeout(() => {
+      const distInp = tr.querySelector('input[name="distributor_name[]"]');
+      if (distInp) {
+        distInp.focus();
+        distInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 50);
+  }
+
+  function removeBatchRowDetail(batchId) {
+    const row = document.getElementById('edit-row-' + batchId);
+    if (row) {
+      if (!batchId.startsWith('NEW_')) {
+        const delContainer = document.getElementById('deletedBatchesContainerDetail');
+        if (delContainer) {
+          const hiddenDel = document.createElement('input');
+          hiddenDel.type = 'hidden';
+          hiddenDel.name = 'delete_batch_id[]';
+          hiddenDel.value = batchId;
+          delContainer.appendChild(hiddenDel);
+        }
+      }
+      row.remove();
+      recalcDetailStock();
+      handleFieldChange();
+    }
+  }
+
+  function syncBatchMax(initialInput) {
+    const row = initialInput.closest('tr');
+    if (!row) return;
+    const remInput = row.querySelector('.batch-rem-input-detail');
+    if (!remInput) return;
+    const initVal = parseInt(initialInput.value) || 0;
+    remInput.max = initVal;
+    if (parseInt(remInput.value) > initVal) {
+      remInput.value = initVal;
+      recalcDetailStock();
+    }
+  }
+
+  function validateBatchRem(remInput) {
+    const row = remInput.closest('tr');
+    if (!row) return;
+    const initialInput = row.querySelector('.batch-initial-input') || row.querySelector('input[name="initial_qty[]"]');
+    const initVal = parseInt(initialInput ? initialInput.value : (remInput.max || '999999')) || 0;
+    if (parseInt(remInput.value) > initVal) {
+      remInput.value = initVal;
+    }
+    if (parseInt(remInput.value) < 0) {
+      remInput.value = 0;
+    }
+  }
+
+  function recalcDetailStock() {
+    const remInputs = document.querySelectorAll('.batch-rem-input-detail');
+    let total = 0;
+    remInputs.forEach(inp => {
+      total += parseInt(inp.value || 0, 10);
+    });
+    const inputStock = document.getElementById('inputStock');
+    if (inputStock && remInputs.length > 0) {
+      inputStock.value = total;
+    }
+    const valSpan = document.getElementById('detailStockValue');
+    if (valSpan && remInputs.length > 0) {
+      valSpan.textContent = total;
+    }
+  }
+
+  // Initial render for pagination
+  renderCustomers();
+  renderInvoices();
+
+  // Auto-focus if in edit mode
+  if (isEditing) {
+    setTimeout(function() {
+      const inp = document.getElementById('inputName');
+      if (inp) inp.focus();
+    }, 50);
+  }
+
+  // Expose handlers globally
+  window.handleGoBack = handleGoBack;
+  window.executeGoBack = executeGoBack;
+  window.updateStockDetail = updateStockDetail;
+  window.adjustBatchStock = adjustBatchStock;
+  window.addNewBatchRowDetail = addNewBatchRowDetail;
+  window.removeBatchRowDetail = removeBatchRowDetail;
+  window.recalcDetailStock = recalcDetailStock;
+  window.syncBatchMax = syncBatchMax;
+  window.validateBatchRem = validateBatchRem;
+  window.toggleEditMode = toggleEditMode;
+  window.cancelEditMode = cancelEditMode;
+  window.handleFieldChange = handleFieldChange;
+  window.handleBrandSelectChange = handleBrandSelectChange;
+  window.saveProductModifications = saveProductModifications;
+  window.closeUnsavedModal = closeUnsavedModal;
+  window.discardAndProceed = discardAndProceed;
+  window.saveAndProceed = saveAndProceed;
+  window.toggleCustomersPagination = toggleCustomersPagination;
+  window.changeCustomerPage = changeCustomerPage;
+  window.toggleInvoicesPagination = toggleInvoicesPagination;
+  window.changeInvoicePage = changeInvoicePage;
+})();
+</script>
+{% endblock %}

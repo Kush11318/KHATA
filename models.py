@@ -155,16 +155,18 @@ class Product(db.Model):
     p_price = db.Column(db.Numeric(10, 2))
     p_description = db.Column(db.Text)
     p_stock = db.Column(db.Integer, default=0)
+    p_brand = db.Column(db.String(100), nullable=True)
     s_id = db.Column(db.String(50), db.ForeignKey('sellers.s_id'))
     is_synced = db.Column(db.Boolean, default=True, nullable=False)
 
-    def __init__(self, p_id=None, p_name=None, p_price=None, p_description=None, p_stock=0, s_id=None, is_synced=True, **kwargs):
+    def __init__(self, p_id=None, p_name=None, p_price=None, p_description=None, p_stock=0, p_brand=None, s_id=None, is_synced=True, **kwargs):
         super().__init__(**kwargs)
         self.p_id = p_id
         self.p_name = p_name
         self.p_price = p_price
         self.p_description = p_description
         self.p_stock = p_stock
+        self.p_brand = p_brand
         self.s_id = s_id
         self.is_synced = is_synced
     
@@ -179,6 +181,8 @@ class Product(db.Model):
     def description(self): return self.p_description
     @property
     def stock(self): return self.p_stock
+    @property
+    def brand(self): return self.p_brand or ''
     
     def to_dict(self):
         return {
@@ -186,6 +190,7 @@ class Product(db.Model):
             'name': self.p_name,
             'price': float(self.p_price) if self.p_price else 0,
             'description': self.p_description,
+            'brand': self.p_brand or '',
             'stock': self.p_stock,
             'seller_id': self.s_id,
             'is_synced': self.is_synced
@@ -332,4 +337,56 @@ class ChatMessage(db.Model):
             'role': self.role,
             'content': self.content,
             'timestamp': self.timestamp.strftime('%Y-%m-%d %H:%M:%S') if self.timestamp else None
+        }
+
+class ProductBatch(db.Model):
+    """PRODUCT_BATCH entity to track stock batches and distributor details"""
+    __tablename__ = 'product_batch'
+    batch_id = db.Column(db.String(50), primary_key=True)
+    batch_number = db.Column(db.String(50), nullable=False)
+    p_id = db.Column(db.String(50), db.ForeignKey('product.p_id'), nullable=False)
+    receipt_date = db.Column(db.Date, nullable=False)
+    initial_qty = db.Column(db.Integer, default=0, nullable=False)
+    remaining_qty = db.Column(db.Integer, default=0, nullable=False)
+    distributor_name = db.Column(db.String(150), nullable=False)
+    s_id = db.Column(db.String(50), db.ForeignKey('sellers.s_id'), nullable=False)
+
+    def __init__(self, batch_id=None, batch_number=None, p_id=None, receipt_date=None, initial_qty=0, remaining_qty=0, distributor_name=None, s_id=None, **kwargs):
+        super().__init__(**kwargs)
+        self.batch_id = batch_id
+        self.batch_number = batch_number
+        self.p_id = p_id
+        if receipt_date is not None:
+            self.receipt_date = receipt_date
+        else:
+            self.receipt_date = datetime.utcnow().date()
+        self.initial_qty = initial_qty
+        self.remaining_qty = remaining_qty
+        self.distributor_name = distributor_name
+        self.s_id = s_id
+
+    # Relationships
+    product = db.relationship('Product', backref=db.backref('batches', lazy=True, cascade='all, delete-orphan'))
+
+    @property
+    def id(self): return self.batch_id
+    @property
+    def batch_no(self): return self.batch_number
+    @property
+    def remaining(self): return self.remaining_qty
+    @property
+    def initial(self): return self.initial_qty
+    @property
+    def distributor(self): return self.distributor_name
+
+    def to_dict(self):
+        return {
+            'batch_id': self.batch_id,
+            'batch_number': self.batch_number,
+            'p_id': self.p_id,
+            'receipt_date': self.receipt_date.strftime('%Y-%m-%d') if self.receipt_date else None,
+            'initial_qty': self.initial_qty,
+            'remaining_qty': self.remaining_qty,
+            'distributor_name': self.distributor_name,
+            's_id': self.s_id
         }

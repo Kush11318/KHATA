@@ -1,0 +1,536 @@
+{% extends "base.html" %}
+
+{% block title %}Recent Activity Log | KHATA{% endblock %}
+
+{% block content %}
+<style>
+  /* Premium interactive hover effects for Activity rows */
+  .activity-log-card {
+      background: #ffffff;
+      border: 2.5px solid #000000;
+      border-radius: 16px;
+      box-shadow: 4px 4px 0px #000000;
+      overflow: hidden;
+  }
+
+  .activity-row {
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      border-left: 6px solid #cbd5e1 !important;
+      position: relative;
+      overflow: hidden;
+      --action-color: #4648d4;
+      --spotlight-color: rgba(70, 72, 212, 0.05);
+  }
+  
+  /* Mouse spotlight glow overlay */
+  .activity-row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(
+          250px circle at var(--mouse-x, 0px) var(--mouse-y, 0px),
+          var(--spotlight-color),
+          transparent 85%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 1;
+  }
+  
+  .activity-row:hover::before {
+      opacity: 1;
+  }
+  
+  .activity-row:hover {
+      background-color: rgba(248, 250, 252, 0.95) !important;
+      transform: translateX(4px);
+      border-left-color: var(--action-color) !important;
+  }
+  
+  /* Define Action Colors & Spotlight Tint Colors */
+  .activity-row[data-action="bill_digitized"],
+  .mobile-act-card[data-action="bill_digitized"] {
+      --action-color: #a855f7;
+      --spotlight-color: rgba(168, 85, 247, 0.08);
+  }
+  .activity-row[data-action="product_added"],
+  .activity-row[data-action="customer_created"],
+  .mobile-act-card[data-action="product_added"],
+  .mobile-act-card[data-action="customer_created"] {
+      --action-color: #10b981;
+      --spotlight-color: rgba(16, 185, 129, 0.08);
+  }
+  .activity-row[data-action="invoice_created"],
+  .activity-row[data-action="invoice_updated"],
+  .activity-row[data-action="invoice_notes_updated"],
+  .mobile-act-card[data-action="invoice_created"],
+  .mobile-act-card[data-action="invoice_updated"],
+  .mobile-act-card[data-action="invoice_notes_updated"] {
+      --action-color: #3b82f6;
+      --spotlight-color: rgba(59, 130, 246, 0.08);
+  }
+  .activity-row[data-action="invoice_paid"],
+  .mobile-act-card[data-action="invoice_paid"] {
+      --action-color: #22c55e;
+      --spotlight-color: rgba(34, 197, 94, 0.08);
+  }
+  .activity-row[data-action="product_updated"],
+  .mobile-act-card[data-action="product_updated"] {
+      --action-color: #f59e0b;
+      --spotlight-color: rgba(245, 158, 11, 0.08);
+  }
+  .activity-row[data-action="customer_updated"],
+  .mobile-act-card[data-action="customer_updated"] {
+      --action-color: #6366f1;
+      --spotlight-color: rgba(99, 102, 241, 0.08);
+  }
+  .activity-row[data-action="product_deleted"],
+  .activity-row[data-action="customer_deleted"],
+  .activity-row[data-action="invoice_deleted"],
+  .mobile-act-card[data-action="product_deleted"],
+  .mobile-act-card[data-action="customer_deleted"],
+  .mobile-act-card[data-action="invoice_deleted"] {
+      --action-color: #ef4444;
+      --spotlight-color: rgba(239, 68, 68, 0.08);
+  }
+  .activity-row[data-action="profile_update"],
+  .mobile-act-card[data-action="profile_update"] {
+      --action-color: #64748b;
+      --spotlight-color: rgba(100, 116, 139, 0.08);
+  }
+  
+  .comic-sticker-badge, .toggle-details-btn {
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+      position: relative;
+      z-index: 2;
+  }
+  
+  .activity-row:hover .comic-sticker-badge {
+      transform: scale(1.1) rotate(-3deg);
+      box-shadow: 3px 3px 0px #000000 !important;
+  }
+  
+  .activity-row:hover .toggle-details-btn {
+      transform: scale(1.1);
+      background-color: #ffffff !important;
+      box-shadow: 2px 2px 0px #000000 !important;
+      border: 1.5px solid #000000 !important;
+  }
+
+  .activity-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 2px solid #000000;
+      border-radius: 9999px;
+      font-family: 'Manrope', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      text-decoration: none !important;
+      color: #0f172a;
+      background: #ffffff;
+      box-shadow: 2px 2px 0px #000000;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+  }
+
+  .activity-filter-chip:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px #000000;
+      background: #f8fafc;
+      color: #4648d4;
+  }
+
+  .activity-filter-chip.is-active {
+      background: #000000 !important;
+      color: #ffffff !important;
+      box-shadow: 2px 2px 0px #4648d4 !important;
+  }
+
+  .activity-search-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 12px;
+      padding: 0 12px;
+      box-shadow: 2.5px 2.5px 0px #000000;
+      flex: 1;
+      max-width: 380px;
+  }
+
+  .activity-search-input {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      padding: 8px 6px;
+      width: 100%;
+      background: transparent;
+  }
+
+  .mobile-act-card {
+      background: #ffffff;
+      border: 2px solid #000000;
+      border-left: 6px solid var(--action-color, #4648d4) !important;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 2.5px 2.5px 0px #000000;
+      transition: all 0.2s ease;
+  }
+</style>
+
+<div class="dashboard" style="max-width: 1200px; margin: 0 auto; padding-bottom: 40px;">
+    <!-- Page Header with Smart Back Button -->
+    <div class="section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <a href="javascript:void(0)" onclick="smartGoBack('{{ url_for('seller_dashboard') }}')" class="back-arrow-btn" title="Back to Dashboard">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h2 class="section-title" style="margin: 0; font-family: 'Manrope', sans-serif; font-weight: 850; font-size: clamp(20px, 4vw, 26px); text-transform: uppercase;">
+                        Recent Activity Log
+                    </h2>
+                    <span style="display: inline-flex; align-items: center; padding: 2px 9px; background: #fef08a; border: 2px solid #000000; border-radius: 9999px; font-size: 11px; font-weight: 900; box-shadow: 1.5px 1.5px 0px #000000;">
+                        {{ total_count }} Entries
+                    </span>
+                </div>
+                <p style="margin: 2px 0 0 0; font-size: 13px; color: #64748b; font-weight: 500;">
+                    Complete audit trail of billing, stock management, CRM, and system updates
+                </p>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <form method="get" action="{{ url_for('seller_activities') }}" class="activity-search-wrap" style="min-width: 260px;">
+            <input type="hidden" name="filter" value="{{ filter_type }}">
+            <i class="fas fa-search text-slate-400" style="font-size: 13px;"></i>
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search activities..." class="activity-search-input">
+            {% if search_query %}
+            <a href="{{ url_for('seller_activities', filter=filter_type) }}" style="color: #94a3b8; text-decoration: none; padding: 4px;" title="Clear search">
+                <i class="fas fa-times"></i>
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Filter Chips Row -->
+    <div style="display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 20px; -webkit-overflow-scrolling: touch;">
+        <a href="{{ url_for('seller_activities', filter='all', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'all' %}is-active{% endif %}">
+            <i class="fas fa-layer-group"></i> All
+        </a>
+        <a href="{{ url_for('seller_activities', filter='invoices', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'invoices' %}is-active{% endif %}">
+            <i class="fas fa-file-invoice-dollar"></i> Invoices & Billing
+        </a>
+        <a href="{{ url_for('seller_activities', filter='products', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'products' %}is-active{% endif %}">
+            <i class="fas fa-boxes"></i> Inventory & Stock
+        </a>
+        <a href="{{ url_for('seller_activities', filter='customers', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'customers' %}is-active{% endif %}">
+            <i class="fas fa-users"></i> Customers
+        </a>
+        <a href="{{ url_for('seller_activities', filter='ai', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'ai' %}is-active{% endif %}">
+            <i class="fas fa-sparkles text-purple-500"></i> AI Digitization
+        </a>
+        <a href="{{ url_for('seller_activities', filter='system', q=search_query) }}" class="activity-filter-chip {% if filter_type == 'system' %}is-active{% endif %}">
+            <i class="fas fa-cog"></i> System
+        </a>
+    </div>
+
+    {% if activities %}
+    <!-- Desktop List View -->
+    <div class="desktop-table-view">
+        <div class="activity-log-card">
+            <div class="divide-y divide-slate-100">
+                {% for activity in activities %}
+                {% set parts = activity.description.split('|') %}
+                {% set main_desc = parts[0] %}
+                {% set metadata_str = parts[1] if parts|length > 1 else '' %}
+                <div class="activity-row flex flex-col border-b border-slate-100" data-action="{{ activity.action_type }}">
+                    <div style="display: flex; align-items: center; gap: 20px; padding: 18px 24px; position: relative; z-index: 10;">
+                        <!-- Action Icon Badge -->
+                        {% if activity.action_type == 'bill_digitized' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #faf5ff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #9333ea; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">psychology</span>
+                            </div>
+                        {% elif activity.action_type == 'product_added' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #059669; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">add_box</span>
+                            </div>
+                        {% elif activity.action_type == 'invoice_created' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #eff6ff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #2563eb; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">receipt_long</span>
+                            </div>
+                        {% elif activity.action_type == 'invoice_paid' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #16a34a; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">price_check</span>
+                            </div>
+                        {% elif activity.action_type == 'product_updated' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #fffbeb; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #d97706; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">edit_note</span>
+                            </div>
+                        {% elif activity.action_type == 'product_deleted' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #fef2f2; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #dc2626; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">delete_sweep</span>
+                            </div>
+                        {% elif activity.action_type == 'customer_created' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #faf5ff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #9333ea; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">person_add</span>
+                            </div>
+                        {% elif activity.action_type == 'customer_updated' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #eef2ff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #4f46e5; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">manage_accounts</span>
+                            </div>
+                        {% elif activity.action_type == 'customer_deleted' %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #fff1f2; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #e11d48; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">person_remove</span>
+                            </div>
+                        {% else %}
+                            <div class="comic-sticker-badge" style="width: 44px; height: 44px; border-radius: 12px; background: #f8fafc; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; display: flex; align-items: center; justify-content: center; color: #475569; flex-shrink: 0;">
+                                <span class="material-symbols-outlined notranslate text-[22px]" translate="no">info</span>
+                            </div>
+                        {% endif %}
+
+                        <!-- Main Content -->
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <p style="margin: 0; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; color: #0f172a; line-height: 1.3;">
+                                    {{ main_desc }}
+                                </p>
+                                {% if activity.action_type == 'bill_digitized' %}
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: #f3e8ff; color: #7e22ce; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000;">
+                                        <i class="fas fa-sparkles"></i> AI Digitized
+                                    </span>
+                                {% elif activity.action_type in ['invoice_created', 'invoice_paid', 'invoice_deleted', 'invoice_updated', 'invoice_notes_updated'] %}
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: #dbeafe; color: #1d4ed8; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000;">
+                                        <i class="fas fa-file-invoice"></i> Billing
+                                    </span>
+                                {% elif activity.action_type in ['product_added', 'product_updated', 'product_deleted'] %}
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: #d1fae5; color: #047857; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000;">
+                                        <i class="fas fa-boxes"></i> Stock
+                                    </span>
+                                {% elif activity.action_type in ['customer_created', 'customer_updated', 'customer_deleted'] %}
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: #e0e7ff; color: #4338ca; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000;">
+                                        <i class="fas fa-users"></i> CRM
+                                    </span>
+                                {% elif activity.action_type == 'profile_update' %}
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 900; text-transform: uppercase; background: #f1f5f9; color: #334155; padding: 2px 8px; border-radius: 9999px; border: 1.5px solid #000000; box-shadow: 1px 1px 0px #000000;">
+                                        <i class="fas fa-cog"></i> System
+                                    </span>
+                                {% endif %}
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; font-size: 12px; color: #64748b; font-weight: 600;">
+                                <span>{{ activity.action_type|replace('_', ' ')|title }}</span>
+                                <span>•</span>
+                                <span>{{ activity.get_time_ago() }}</span>
+                                {% if activity.timestamp %}
+                                <span>•</span>
+                                <span style="font-family: monospace; font-size: 11px; color: #94a3b8;">
+                                    {{ activity.timestamp.strftime('%d %b %Y, %I:%M %p') }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Details toggle button if metadata exists -->
+                        {% if metadata_str %}
+                        <button class="toggle-details-btn" data-activity-id="{{ loop.index }}" data-metadata='{{ metadata_str | safe }}' title="View AI Extraction Details" style="width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid transparent; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no" style="transition: transform 0.3s ease;">expand_more</span>
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    {% if metadata_str %}
+                    <div id="details-{{ loop.index }}" class="activity-details-panel relative z-10" style="display: none; padding: 0 48px 18px 88px; font-size: 13px; color: #475569;">
+                        <!-- Details populated by JavaScript -->
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Card Grid View -->
+    <div class="mobile-cards-grid">
+        {% for activity in activities %}
+        {% set parts = activity.description.split('|') %}
+        {% set main_desc = parts[0] %}
+        {% set metadata_str = parts[1] if parts|length > 1 else '' %}
+        <div class="mobile-act-card" data-action="{{ activity.action_type }}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {% if activity.action_type == 'bill_digitized' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-purple-600" translate="no">psychology</span>
+                    {% elif activity.action_type == 'product_added' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-emerald-600" translate="no">add_box</span>
+                    {% elif activity.action_type == 'invoice_created' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-blue-600" translate="no">receipt_long</span>
+                    {% elif activity.action_type == 'invoice_paid' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-green-600" translate="no">price_check</span>
+                    {% elif activity.action_type == 'product_updated' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-amber-600" translate="no">edit_note</span>
+                    {% elif activity.action_type == 'product_deleted' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-red-600" translate="no">delete_sweep</span>
+                    {% elif activity.action_type == 'customer_created' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-purple-600" translate="no">person_add</span>
+                    {% elif activity.action_type == 'customer_updated' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-indigo-600" translate="no">manage_accounts</span>
+                    {% elif activity.action_type == 'customer_deleted' %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-rose-600" translate="no">person_remove</span>
+                    {% else %}
+                        <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">info</span>
+                    {% endif %}
+                    <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; color: #64748b;">
+                        {{ activity.action_type|replace('_', ' ') }}
+                    </span>
+                </div>
+                <div style="font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap;">
+                    {{ activity.get_time_ago() }}
+                </div>
+            </div>
+
+            <div style="font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: #0f172a; line-height: 1.35; margin-bottom: 8px;">
+                {{ main_desc }}
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1.5px dashed #e2e8f0; padding-top: 8px; font-size: 11px; color: #94a3b8;">
+                <span style="font-family: monospace;">{{ activity.timestamp.strftime('%d %b %Y, %I:%M %p') if activity.timestamp else '' }}</span>
+                {% if metadata_str %}
+                <button class="toggle-details-btn" data-activity-id="m-{{ loop.index }}" data-metadata='{{ metadata_str | safe }}' style="display: inline-flex; align-items: center; gap: 4px; background: #f8fafc; border: 1.5px solid #000000; border-radius: 6px; padding: 3px 8px; font-size: 10px; font-weight: 800; color: #4648d4; cursor: pointer;">
+                    <span>Details</span>
+                    <span class="material-symbols-outlined notranslate text-[14px]" translate="no">expand_more</span>
+                </button>
+                {% endif %}
+            </div>
+
+            {% if metadata_str %}
+            <div id="details-m-{{ loop.index }}" class="activity-details-panel" style="display: none; padding-top: 10px; font-size: 12px; color: #475569;">
+                <!-- Populated by JS -->
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="card" style="padding: 48px 24px; text-align: center; border: 2.5px dashed #cbd5e1; background: #fafafa; border-radius: 16px;">
+        <div style="width: 56px; height: 56px; margin: 0 auto 16px auto; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000;">
+            <i class="fas fa-history" style="font-size: 24px; color: #64748b;"></i>
+        </div>
+        <h3 style="font-family: 'Manrope', sans-serif; font-weight: 850; font-size: 18px; text-transform: uppercase; color: #0f172a; margin: 0 0 6px 0;">
+            No Activity Found
+        </h3>
+        <p style="font-size: 14px; color: #64748b; margin: 0 0 16px 0;">
+            {% if search_query or filter_type != 'all' %}
+                No activity entries match your current filter or search criteria.
+            {% else %}
+                No activities have been recorded yet. Start by creating invoices or adding products!
+            {% endif %}
+        </p>
+        {% if search_query or filter_type != 'all' %}
+        <a href="{{ url_for('seller_activities') }}" class="btn btn-outline" style="font-size: 12px;">
+            <i class="fas fa-redo mr-1"></i> Clear Filters
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Spotlight cursor tracking for activity rows
+    document.querySelectorAll('.activity-row').forEach(row => {
+        row.addEventListener('mousemove', e => {
+            const rect = row.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            row.style.setProperty('--mouse-x', `${x}px`);
+            row.style.setProperty('--mouse-y', `${y}px`);
+        });
+    });
+
+    // Toggle Activity Details dropdown logic (Desktop and Mobile)
+    document.querySelectorAll('.toggle-details-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const actId = btn.getAttribute('data-activity-id');
+            const panel = document.getElementById(`details-${actId}`);
+            if (!panel) return;
+            
+            const icon = btn.querySelector('.material-symbols-outlined');
+            
+            if (panel.style.display === 'none' || !panel.style.display) {
+                // Populate details if not done yet
+                if (panel.innerHTML.trim() === '') {
+                    try {
+                        const metadata = JSON.parse(btn.getAttribute('data-metadata'));
+                        let html = '<div style="margin: 8px 0; padding: 14px; background: #f8fafc; border: 2px solid #000000; border-radius: 10px; box-shadow: 2.5px 2.5px 0px #000000; display: flex; flex-direction: column; gap: 8px;">';
+                        
+                        // Header band
+                        html += '<div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px dashed #000000; padding-bottom: 6px;">';
+                        html += '  <span style="font-size: 11px; font-weight: 900; text-transform: uppercase; color: #7e22ce; display: flex; align-items: center; gap: 4px;"><span class="material-symbols-outlined notranslate text-xs" translate="no">auto_awesome</span> AI Extraction Log</span>';
+                        html += `  <span style="font-size: 10px; font-family: monospace; background: #000000; color: #ffffff; padding: 2px 6px; border-radius: 4px;">ID: ${metadata.vendor_name ? metadata.vendor_name.substring(0, 3).toUpperCase() : 'OCR'}-${Math.floor(Math.random() * 900 + 100)}</span>`;
+                        html += '</div>';
+                        
+                        // Details
+                        html += '<div style="display: flex; flex-direction: column; gap: 6px;">';
+                        if (metadata.created_customer) {
+                            html += '  <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #0f172a;">';
+                            html += '    <span class="material-symbols-outlined notranslate text-purple-600 text-base" translate="no">person_add</span>';
+                            html += `    <span>Auto-registered new customer: <strong style="color: #7e22ce;">${metadata.vendor_name || 'Vendor'}</strong></span>`;
+                            html += '  </div>';
+                        } else {
+                            html += '  <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #0f172a;">';
+                            html += '    <span class="material-symbols-outlined notranslate text-slate-500 text-base" translate="no">person</span>';
+                            html += `    <span>Mapped to customer: <strong>${metadata.vendor_name || 'Vendor'}</strong></span>`;
+                            html += '  </div>';
+                        }
+                        
+                        if (metadata.added_products && metadata.added_products.length > 0) {
+                            html += '  <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0;">';
+                            html += '    <span style="font-size: 11px; font-weight: 800; color: #059669; text-transform: uppercase; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">';
+                            html += '      <span class="material-symbols-outlined notranslate text-xs" translate="no">inventory_2</span> Auto-added products:';
+                            html += '    </span>';
+                            html += '    <div style="display: flex; flex-direction: column; gap: 4px; padding-left: 14px;">';
+                            metadata.added_products.forEach(p => {
+                                html += '      <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: monospace; font-weight: 700; color: #334155;">';
+                                html += '        <span style="width: 5px; height: 5px; border-radius: 50%; background: #10b981;"></span>';
+                                html += `        <span>${p}</span>`;
+                                html += '      </div>';
+                            });
+                            html += '    </div>';
+                            html += '  </div>';
+                        } else {
+                            html += '  <div style="margin-top: 6px; padding-top: 6px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #059669;">';
+                            html += '    <span class="material-symbols-outlined notranslate text-emerald-500 text-sm" translate="no">check_circle</span>';
+                            html += '    <span>All bill items mapped to catalog products.</span>';
+                            html += '  </div>';
+                        }
+                        html += '</div>';
+                        html += '</div>';
+                        panel.innerHTML = html;
+                    } catch (err) {
+                        console.error('Error rendering metadata:', err);
+                    }
+                }
+                panel.style.display = 'block';
+                if (icon) icon.style.transform = 'rotate(180deg)';
+            } else {
+                panel.style.display = 'none';
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
